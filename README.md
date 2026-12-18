@@ -30,6 +30,22 @@ On both macOS and Linux, [Home Manager](nix/git.nix) uses `programs.git.includes
 - If the previous setup added an `[include]` pointing to `~/.dotfiles/home/.gitconfig`, remove only that entry from `~/.gitconfig` when switching. Otherwise Git reads the shared settings twice.
 - If you already maintain `~/.config/git/config`, move your personal settings into `~/.gitconfig` before letting Home Manager manage the XDG file.
 
+### Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(git): preserve local overrides` or `feat(api)!: change the response format`. The [pinned validator](home/.config/git/commit-msg.yaml) allows Git merge messages and autosquash prefixes.
+
+Home Manager supplies Git 2.54+ and pre-commit. The [global commit-msg hook](home/.config/git/conventional.gitconfig) runs alongside each repository's own hooks. Keep language-specific checks in the projects that need them. On first use, pre-commit downloads the pinned validator and caches it locally.
+
+For a WSL account without Home Manager, install Git 2.54+ and pre-commit, then run this once with the checkout at `~/.dotfiles`. This enables just the commit check.
+
+```sh
+git config --global --add include.path '~/.dotfiles/home/.config/git/conventional.gitconfig'
+```
+
+When moving to Home Manager, remove that standalone include from `~/.gitconfig`. Home Manager supplies it through the XDG Git config.
+
+Run `git hook list --show-scope commit-msg` in any repository to check the active hooks. The validator reads only the commit message. The `--all-files` flag prevents pre-commit from stashing unstaged changes at this stage. Local hooks can be bypassed with `--no-verify`. For mandatory enforcement on a shared branch, require a passing commit check in CI.
+
 ## Linux and WSL
 
 With Nix and flakes enabled, evaluate the Linux home from the repository root without installing packages or activating the configuration.

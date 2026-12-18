@@ -1,0 +1,3 @@
+[hook "conventional-commits"]
+    event = commit-msg
+    command = "PATH=\"$HOME/.local/bin:$PATH\" pre-commit run --config \"$HOME/.dotfiles/home/.config/git/commit-msg.yaml\" --hook-stage commit-msg --all-files --commit-msg-filename"
