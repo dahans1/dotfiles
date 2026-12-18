@@ -4,7 +4,16 @@ My Nix configuration for Apple Silicon Macs and x86-64 Linux, including WSL. Bot
 
 ## Getting started
 
-Clone your fork into `~/.dotfiles` and enable flakes in Nix. The file links use this path. Review the configuration before switching, especially the macOS app list and system defaults.
+Clone your fork into `~/.dotfiles` and enable `nix-command` and `flakes` in [Nix](https://nixos.org/download/). Review the configuration and the Git and platform notes below before the first switch.
+
+On either platform, run the same command from your regular account.
+
+```sh
+cd ~/.dotfiles
+./rebuild.sh
+```
+
+[rebuild.sh](rebuild.sh) links the checkout at `~/.dotfiles` if necessary and attempts a fast-forward pull before rebuilding. Review incoming changes first.
 
 - [Linux and WSL](#linux-and-wsl) uses the current account and Home Manager.
 - [macOS](#macos) uses nix-darwin, Home Manager and Homebrew.
@@ -48,15 +57,15 @@ Run `git hook list --show-scope commit-msg` in any repository to check the activ
 
 ## Linux and WSL
 
-With Nix and flakes enabled, evaluate the Linux home from the repository root without installing packages or activating the configuration.
+`./rebuild.sh` runs Home Manager from the repository's `flake.lock` and switches the `#linux` profile for the current account. The flake supplies the Home Manager CLI. The script passes `--impure` so the profile can read `USER` and `HOME`. It manages the Ghostty settings without installing Ghostty or starting a service in WSL.
+
+To evaluate the profile without pulling changes, building packages or activating it, run this from the checkout.
 
 ```sh
 nix eval --impure --raw .#homeConfigurations.linux.activationPackage.drvPath
 ```
 
-`--impure` lets Home Manager use the current account's `USER` and `HOME`. The Linux profile manages Ghostty settings without installing Ghostty or running a service.
-
-The file links target `~/.dotfiles`. Use that path for your active checkout. If you previously linked the Varlock schema manually, check that link before switching so Home Manager can take over. After reviewing your local files, you can apply the configuration with `home-manager switch --impure --flake ~/.dotfiles#linux` if the Home Manager CLI is installed. This affects the Linux account only.
+The script forwards options to Home Manager. Use `./rebuild.sh -n` to preview activation. If existing files conflict, review them first. Use `./rebuild.sh -b before-hm` to move conflicting files to names ending in `.before-hm` on the first switch. Home Manager can replace identical files or links without making a backup.
 
 ## macOS
 
@@ -68,7 +77,7 @@ From the checkout, evaluate the system without switching to it.
 nix eval --impure --raw .#darwinConfigurations.mac.system.drvPath
 ```
 
-Review [configuration.nix](macos/configuration.nix) and any incoming changes first. Run `./rebuild.sh` from your regular account. It links the checkout at `~/.dotfiles` if needed, attempts a fast-forward pull and runs `sudo darwin-rebuild switch --impure`.
+Review the app list and system defaults in [configuration.nix](macos/configuration.nix). On macOS, `./rebuild.sh` runs `sudo darwin-rebuild switch --impure --flake ~/.dotfiles#mac`.
 
 Homebrew keeps unlisted packages installed. After each rebuild, a warning lists installed casks missing from `homebrew.casks`. Add any you want to reproduce on another Mac to `macos/configuration.nix`. Enable the shared Karabiner rules in Complex Modifications.
 

@@ -30,6 +30,10 @@ in
     { system, ... }:
     lib.mkIf (system == hostSystem) {
       _module.args.pkgs = pkgs;
+
+      # Bootstrap the CLI from the same locked input as the Linux profile.
+      packages.home-manager = inputs.home-manager.packages.${system}.home-manager;
+
       # Evaluate a clean account without needing --impure or building packages.
       checks.linux =
         let
