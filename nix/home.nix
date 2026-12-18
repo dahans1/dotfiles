@@ -27,7 +27,7 @@
         nixfmt
       ]
       ++ (with pkgsUnstable; [
-        # Fast-moving CLIs — from nixpkgs-unstable (stable 26.05 lags).
+        # Fast-moving CLIs follow nixpkgs-unstable.
         bun
         gh
         gh-stack
