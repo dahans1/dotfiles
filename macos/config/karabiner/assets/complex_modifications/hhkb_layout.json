@@ -1,0 +1,35 @@
+{
+    "title": "HHKB Layout for macOS",
+    "rules": [
+      {
+        "description": "Home-Row Control acts as Command in GUIs, but native Control in TUIs",
+        "manipulators": [
+          {
+            "type": "basic",
+            "from": {
+              "key_code": "left_control",
+              "modifiers": {
+                "optional": [
+                  "any"
+                ]
+              }
+            },
+            "to": [
+              {
+                "key_code": "left_command"
+              }
+            ],
+            "conditions": [
+              {
+                "type": "frontmost_application_unless",
+                "bundle_identifiers": [
+                  "^com\\.apple\\.Terminal$",
+                  "ghostty"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }

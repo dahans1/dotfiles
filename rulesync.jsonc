@@ -1,0 +1,20 @@
+{
+  "global": true,
+  "targets": {
+    "codexcli": ["mcp"],
+    "opencode": ["mcp"],
+    "pi": ["mcp"],
+    "agentsskills": ["skills"]
+  },
+  "delete": false,
+  "preserveUnownedMcpServers": true,
+  "preserveUnownedSkills": true,
+  "sources": [
+    {
+      "source": "upstash/context7",
+      "skills": [
+        "context7-mcp"
+      ]
+    }
+  ]
+}

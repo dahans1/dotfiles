@@ -1,0 +1,15 @@
+[alias]
+	co = checkout
+	rb = !git rebase --committer-date-is-author-date
+	# shortcut to `pull --rebase origin dev` with commit dates preserved
+	up = !git fetch origin dev && git rb FETCH_HEAD
+	fpush = push --force-with-lease origin
+
+[rerere]
+	enabled = true
+
+[push]
+	autoSetupRemote = true
+
+[pull]
+	ff = only

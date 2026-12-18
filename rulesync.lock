@@ -1,0 +1,19 @@
+{
+  "lockfileVersion": 1,
+  "sources": {
+    "upstash/context7": {
+      "requestedRef": "master",
+      "resolvedRef": "927e4d467e5872c940a6425d4a061998942f517d",
+      "resolvedAt": "2026-12-18T10:55:54.070Z",
+      "skills": {
+        "context7-mcp": {
+          "integrity": "sha256-d632eb9a32361cd3df6a2ebdf7a902439ace7991a68b26ba185ca0a07bda0345"
+        }
+      },
+      "skillSelection": [
+        "context7-mcp"
+      ],
+      "skillsPath": "skills"
+    }
+  }
+}
