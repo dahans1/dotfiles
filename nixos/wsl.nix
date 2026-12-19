@@ -11,6 +11,9 @@ in
     ./zed.nix
   ];
 
+  # Leave the hostname to WSL so it follows the Windows computer name.
+  networking.hostName = "";
+
   programs.nix-ld.enable = true;
   wsl = {
     enable = true;
