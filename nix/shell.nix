@@ -3,6 +3,10 @@
   home.file.".config/varlock/agents/.env.schema".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/varlock/agents/.env.schema";
 
+  # Keep the Lua source accessible to the Windows client as well.
+  xdg.configFile."wezterm/wezterm.lua".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/wezterm.lua";
+
   programs = {
     mise = {
       enable = true;
