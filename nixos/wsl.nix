@@ -4,12 +4,16 @@ let
   nvidiaSmi = pkgs.writeShellScriptBin "nvidia-smi" ''
     exec ${pkgs.stdenv.cc.bintools.dynamicLinker} --library-path /usr/lib/wsl/lib /usr/lib/wsl/lib/nvidia-smi "$@"
   '';
+
+  zed = pkgs.writeShellApplication {
+    name = "zed";
+    text = ''
+      exec Zed.exe --wsl "$USER@$WSL_DISTRO_NAME" "$@"
+    '';
+  };
 in
 {
-  imports = [
-    ./services.nix
-    ./zed.nix
-  ];
+  imports = [ ./services.nix ];
 
   # Leave the hostname to WSL so it follows the Windows computer name.
   networking.hostName = "";
@@ -19,11 +23,20 @@ in
     enable = true;
     docker-desktop.enable = true;
     useWindowsDriver = true;
+
+    # Zed runs these via wsl.exe --exec for platform detection and extension uploads.
+    extraBin = [
+      { src = "${pkgs.coreutils}/bin/uname"; }
+      { src = "${pkgs.coreutils}/bin/cp"; }
+    ];
   };
 
   environment = {
     # Prefer the wrapper to WSL's copy on the inherited PATH.
     variables.PATH = lib.mkBefore [ "${nvidiaSmi}/bin" ];
-    systemPackages = [ nvidiaSmi ];
+    systemPackages = [
+      nvidiaSmi
+      zed
+    ];
   };
 }
