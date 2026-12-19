@@ -17,7 +17,11 @@ in
     (lib.hm.assertions.assertPlatform "macos/devices.nix" pkgs lib.platforms.darwin)
   ];
 
-  home.file = builtins.listToAttrs (
+  home.file = {
+    ".config/linearmouse".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/macos/config/linearmouse";
+  }
+  // builtins.listToAttrs (
     map (f: rec {
       name = "${cm}/${f}";
       value.source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/macos/config/karabiner/assets/complex_modifications/${f}";

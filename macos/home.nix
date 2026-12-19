@@ -1,11 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  dotfiles,
-  ...
-}:
-
+{ lib, pkgs, ... }:
 {
   imports = [ ./devices.nix ];
 
@@ -15,7 +8,4 @@
 
   # The Homebrew cask provides Ghostty.
   programs.ghostty.enable = true;
-
-  home.file.".config/linearmouse".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/macos/config/linearmouse";
 }
