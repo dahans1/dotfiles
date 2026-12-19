@@ -15,6 +15,18 @@
       };
 
       pre-commit.settings.hooks = {
+        jscpd = {
+          enable = true;
+          entry = "${pkgs.callPackage ./jscpd.nix { }}/jscpd";
+          # Compare staged code with unchanged files too.
+          pass_filenames = false;
+          args = [
+            "--min-tokens=30"
+            "--ignore=**/package-lock.json,**/*.lock"
+            "--exit-code=1"
+            "."
+          ];
+        };
         statix.enable = true;
         deadnix = {
           enable = true;
