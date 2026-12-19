@@ -14,6 +14,7 @@ in
   imports = [
     ./fonts.nix
     ./git.nix
+    ./nixd.nix
     ./shell.nix
   ];
 
@@ -38,7 +39,7 @@ in
 
       # Editor and Nix tooling
       neovim
-      nil
+      nixd
       nixfmt
 
       # Fast-moving development and infrastructure tools
