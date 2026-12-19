@@ -6,6 +6,8 @@ in
   imports = [
     ../nix/home.nix
     ../linux/home.nix
+    ../nix/development.nix
+    ../linux/development.nix
   ];
 
   assertions = [
