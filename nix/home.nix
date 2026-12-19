@@ -30,6 +30,12 @@ in
     stateVersion = "26.05";
     sessionVariables.EDITOR = "nvim";
     packages = with pkgs; [
+      # Everyday tools
+      btop
+      curl
+      jq
+      unzip
+
       # Editor and Nix tooling
       neovim
       nil
