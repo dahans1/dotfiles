@@ -1,0 +1,12 @@
+{
+  "name": "dotfiles-cli",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@christophesamueldhp/pistatusline": "0.1.5",
+    "pi-lens": "4.6.2",
+    "rulesync": "50.0.0",
+    "varlock": "1.26.0",
+    "vite-plus": "1.10.0"
+  }
+}

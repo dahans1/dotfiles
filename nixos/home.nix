@@ -8,6 +8,7 @@ in
     ../linux/home.nix
     ../nix/development.nix
     ../linux/development.nix
+    ../nix/agents.nix
   ];
 
   assertions = [
