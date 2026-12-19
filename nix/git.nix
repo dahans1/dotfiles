@@ -1,7 +1,39 @@
-{ dotfiles, pkgs, ... }:
-
 {
-  home.packages = [ pkgs.pre-commit ];
+  config,
+  dotfiles,
+  pkgs,
+  pkgsUnstable,
+  ...
+}:
+let
+  ghStack = pkgsUnstable.gh-stack;
+  extensions = [
+    ghStack
+    pkgs.gh-poi
+    pkgs.gh-dash
+  ];
+in
+{
+  # Keep gh-stack available as a standalone command and a gh extension.
+  home.packages = [
+    pkgs.pre-commit
+    pkgsUnstable.gh
+    ghStack
+  ];
+  home.file.".config/gh/config.yml".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/gh/config.yml";
+
+  xdg.dataFile."gh/extensions".source = pkgs.linkFarm "gh-extensions" (
+    map (pkg: {
+      name = pkg.pname;
+      path = "${pkg}/bin";
+    }) extensions
+  );
+
+  programs.zsh.shellAliases = {
+    gs = "gh stack";
+    gsr = "gh stack rebase --preserve-dates";
+  };
 
   programs.git = {
     enable = true;
