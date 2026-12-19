@@ -6,7 +6,11 @@ case "$(uname -s)" in
     rebuild=(sudo darwin-rebuild switch --impure --flake "$HOME/.dotfiles#mac")
     ;;
   Linux)
-    rebuild=(nix run "$HOME/.dotfiles#home-manager" -- switch --impure --flake "$HOME/.dotfiles#linux")
+    if [[ -e /etc/NIXOS && -n "${WSL_DISTRO_NAME:-}" ]]; then
+      rebuild=(sudo nixos-rebuild switch --impure --flake "$HOME/.dotfiles#wsl")
+    else
+      rebuild=(nix run "$HOME/.dotfiles#home-manager" -- switch --impure --flake "$HOME/.dotfiles#linux")
+    fi
     ;;
   *)
     echo "Only macOS and Linux are supported." >&2

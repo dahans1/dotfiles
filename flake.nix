@@ -22,6 +22,11 @@
     nixpkgs-linux.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-linux";
+    };
+
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -55,6 +60,7 @@
         ./checks
         ./macos
         ./linux
+        ./nixos
       ];
       _module.args = { inherit mkHomeArgs; };
     };
