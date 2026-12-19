@@ -9,6 +9,7 @@ in
     ../nix/development.nix
     ../linux/development.nix
     ../nix/agents.nix
+    ../nix/editors.nix
   ];
 
   assertions = [

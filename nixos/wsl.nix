@@ -8,6 +8,7 @@ in
 {
   imports = [
     ./services.nix
+    ./zed.nix
   ];
 
   programs.nix-ld.enable = true;
