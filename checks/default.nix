@@ -11,6 +11,8 @@
     {
       treefmt = {
         projectRootFile = "flake.nix";
+        # The pre-commit flake check already runs treefmt on all tracked files.
+        flakeCheck = false;
         programs.nixfmt.enable = true;
       };
 
@@ -28,6 +30,7 @@
           ];
         };
         statix.enable = true;
+        treefmt.enable = true;
         deadnix = {
           enable = true;
           settings.edit = false;
