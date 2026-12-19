@@ -6,6 +6,10 @@ let
   '';
 in
 {
+  imports = [
+    ./services.nix
+  ];
+
   programs.nix-ld.enable = true;
   wsl = {
     enable = true;
