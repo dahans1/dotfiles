@@ -22,7 +22,7 @@ in
       config.lib.file.mkOutOfStoreSymlink "${dotfiles}/macos/config/linearmouse";
   }
   // builtins.listToAttrs (
-    map (f: rec {
+    map (f: {
       name = "${cm}/${f}";
       value.source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/macos/config/karabiner/assets/complex_modifications/${f}";
     }) ruleFiles

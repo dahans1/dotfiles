@@ -29,6 +29,7 @@
             "."
           ];
         };
+        nixf-diagnose.enable = true;
         statix.enable = true;
         treefmt.enable = true;
         deadnix = {

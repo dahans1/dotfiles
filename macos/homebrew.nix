@@ -8,7 +8,7 @@ let
   brew = config.homebrew;
   brewBin = lib.escapeShellArg "${brew.prefix}/bin/brew";
   # Homebrew lists short tokens, including for casks declared with a tap prefix.
-  caskNames = map (cask: builtins.baseNameOf cask.name) brew.casks;
+  caskNames = map (cask: baseNameOf cask.name) brew.casks;
 in
 {
   system.activationScripts.postActivation.text = lib.mkIf brew.enable ''
