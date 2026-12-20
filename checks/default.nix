@@ -28,6 +28,22 @@
       };
 
       pre-commit.settings.hooks = {
+        actionlint.enable = true;
+        check-case-conflicts.enable = true;
+        check-executables-have-shebangs = {
+          enable = true;
+          stages = [ "pre-commit" ];
+        };
+        check-json.enable = true;
+        check-merge-conflicts = {
+          enable = true;
+          args = [ "--assume-in-merge" ];
+        };
+        check-yaml.enable = true;
+        deadnix = {
+          enable = true;
+          settings.edit = false;
+        };
         editorconfig-checker.enable = true;
         jscpd = {
           enable = true;
@@ -45,10 +61,7 @@
         shellcheck.enable = true;
         statix.enable = true;
         treefmt.enable = true;
-        deadnix = {
-          enable = true;
-          settings.edit = false;
-        };
+        typos.enable = true;
       };
 
       devShells.default = pkgs.mkShellNoCC {
