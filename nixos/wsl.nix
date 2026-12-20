@@ -35,8 +35,10 @@ in
     # Prefer the wrapper to WSL's copy on the inherited PATH.
     variables.PATH = lib.mkBefore [ "${nvidiaSmi}/bin" ];
     systemPackages = [
+      # keep-sorted start
       nvidiaSmi
       zed
+      # keep-sorted end
     ];
   };
 }

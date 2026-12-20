@@ -1,19 +1,22 @@
 { pkgs, ... }:
 {
+  # Language servers used by the remote editor.
   home.packages = with pkgs; [
-    # Language servers used by the remote editor.
+    # keep-sorted start
     bash-language-server
     package-version-server
-    vscode-langservers-extracted
     tailwindcss-language-server
+    vscode-langservers-extracted
     vtsls
     yaml-language-server
+    # keep-sorted end
   ];
 
   programs.zed-editor = {
     enable = true;
     package = null;
     extensions = [
+      # keep-sorted start
       "csharp"
       "dockerfile"
       "emmet"
@@ -21,6 +24,7 @@
       "nix"
       "svelte"
       "toml"
+      # keep-sorted end
     ];
   };
 

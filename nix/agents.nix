@@ -14,9 +14,11 @@ in
   # The npm lock pins the agent helpers and Vite+ to one Node runtime.
   home = {
     packages = [
-      nodejs
+      # keep-sorted start
       cli
+      nodejs
       pkgsUnstable.opencode
+      # keep-sorted end
     ];
     # Give Pi stable paths even as the locked npm package versions change.
     file = {

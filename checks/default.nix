@@ -13,7 +13,16 @@
         projectRootFile = "flake.nix";
         # The pre-commit flake check already runs treefmt on all tracked files.
         flakeCheck = false;
-        programs.nixfmt.enable = true;
+        programs = {
+          keep-sorted = {
+            enable = true;
+            includes = [ "*.nix" ];
+          };
+          nixfmt.enable = true;
+        };
+        settings.formatter.keep-sorted.options = [
+          "--default-options=ignore_prefixes=pkgs.,pkgsUnstable. remove_duplicates=no"
+        ];
       };
 
       pre-commit.settings.hooks = {

@@ -8,17 +8,21 @@
 let
   ghStack = pkgsUnstable.gh-stack;
   extensions = [
-    ghStack
-    pkgs.gh-poi
+    # keep-sorted start
     pkgs.gh-dash
+    pkgs.gh-poi
+    ghStack
+    # keep-sorted end
   ];
 in
 {
   # Keep gh-stack available as a standalone command and a gh extension.
   home.packages = [
-    pkgs.pre-commit
+    # keep-sorted start
     pkgsUnstable.gh
     ghStack
+    pkgs.pre-commit
+    # keep-sorted end
   ];
   home.file.".config/gh/config.yml".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/gh/config.yml";

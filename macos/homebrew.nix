@@ -51,18 +51,17 @@ in
     brews = [ ];
 
     casks = [
-      # Desktop apps
-      "google-chrome"
+      # keep-sorted start
       "docker-desktop"
+      "ghostty"
+      "google-chrome"
+      "karabiner-elements"
       "keybase"
       "linear"
-      "slack"
-
-      # Terminal, input devices and notes
-      "ghostty"
-      "karabiner-elements"
       "linearmouse"
       "obsidian"
+      "slack"
+      # keep-sorted end
     ];
   };
 }

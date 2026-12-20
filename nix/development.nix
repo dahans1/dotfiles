@@ -2,17 +2,15 @@
 {
   home = {
     packages = [
-      pkgs.tmux
+      # keep-sorted start
       pkgs.cloudflared
-
-      # Native builds
-      pkgs.stdenv.cc
-      pkgs.gnumake
       pkgs.cmake
-
-      # Language runtimes and tooling
       pkgs.dotnet-sdk_11
+      pkgs.gnumake
       pkgs.python3
+      pkgs.stdenv.cc
+      pkgs.tmux
+      # keep-sorted end
     ];
     sessionVariables.DOTNET_ROOT = "${pkgs.dotnet-sdk_11}/share/dotnet";
   };

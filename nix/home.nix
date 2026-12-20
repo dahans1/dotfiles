@@ -31,21 +31,18 @@ in
     stateVersion = "26.05";
     sessionVariables.EDITOR = "nvim";
     packages = with pkgs; [
-      # Everyday tools
+      # keep-sorted start
       btop
+      pkgsUnstable.bun
       curl
+      pkgsUnstable.google-cloud-sdk
       jq
-      unzip
-
-      # Editor and Nix tooling
       neovim
       nixd
       nixfmt
-
-      # Fast-moving development and infrastructure tools
-      pkgsUnstable.bun
-      pkgsUnstable.google-cloud-sdk
       pkgsUnstable.tenv
+      unzip
+      # keep-sorted end
     ];
   };
 }
