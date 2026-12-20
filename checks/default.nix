@@ -28,6 +28,7 @@
       };
 
       pre-commit.settings.hooks = {
+        editorconfig-checker.enable = true;
         jscpd = {
           enable = true;
           entry = "${pkgs.callPackage ./jscpd.nix { }}/jscpd";
