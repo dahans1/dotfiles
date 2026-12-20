@@ -57,6 +57,7 @@
             "."
           ];
         };
+        luacheck.enable = true;
         nixf-diagnose.enable = true;
         shellcheck.enable = true;
         statix.enable = true;

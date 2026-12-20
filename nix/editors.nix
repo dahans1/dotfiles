@@ -28,8 +28,5 @@
     ];
   };
 
-  # Keep stock Neovim defaults and give it a managed entry point.
-  xdg.configFile."nvim/init.lua".text = ''
-    -- Add personal Neovim settings here.
-  '';
+  xdg.configFile."nvim/init.lua".source = ../home/.config/nvim/init.lua;
 }
