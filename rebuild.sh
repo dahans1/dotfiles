@@ -2,20 +2,20 @@
 set -euo pipefail
 
 case "$(uname -s)" in
-  Darwin)
-    rebuild=(sudo darwin-rebuild switch --impure --flake "$HOME/.dotfiles#mac")
-    ;;
-  Linux)
-    if [[ -e /etc/NIXOS && -n "${WSL_DISTRO_NAME:-}" ]]; then
-      rebuild=(sudo nixos-rebuild switch --impure --flake "$HOME/.dotfiles#wsl")
-    else
-      rebuild=(nix run "$HOME/.dotfiles#home-manager" -- switch --impure --flake "$HOME/.dotfiles#linux")
-    fi
-    ;;
-  *)
-    echo "Only macOS and Linux are supported." >&2
-    exit 1
-    ;;
+Darwin)
+  rebuild=(sudo darwin-rebuild switch --impure --flake "$HOME/.dotfiles#mac")
+  ;;
+Linux)
+  if [[ -e /etc/NIXOS && -n "${WSL_DISTRO_NAME:-}" ]]; then
+    rebuild=(sudo nixos-rebuild switch --impure --flake "$HOME/.dotfiles#wsl")
+  else
+    rebuild=(nix run "$HOME/.dotfiles#home-manager" -- switch --impure --flake "$HOME/.dotfiles#linux")
+  fi
+  ;;
+*)
+  echo "Only macOS and Linux are supported." >&2
+  exit 1
+  ;;
 esac
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"

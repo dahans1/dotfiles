@@ -19,6 +19,8 @@
             includes = [ "*.nix" ];
           };
           nixfmt.enable = true;
+          shfmt.enable = true;
+          stylua.enable = true;
         };
         settings.formatter.keep-sorted.options = [
           "--default-options=ignore_prefixes=pkgs.,pkgsUnstable. remove_duplicates=no"
@@ -39,6 +41,7 @@
           ];
         };
         nixf-diagnose.enable = true;
+        shellcheck.enable = true;
         statix.enable = true;
         treefmt.enable = true;
         deadnix = {
