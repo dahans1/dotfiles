@@ -1,7 +1,4 @@
 { lib, pkgs, ... }:
-let
-  font = "iMWritingMono Nerd Font Mono";
-in
 {
   imports = [
     ../nix/home.nix
@@ -15,7 +12,4 @@ in
   assertions = [
     (lib.hm.assertions.assertPlatform "nixos/home.nix" pkgs lib.platforms.linux)
   ];
-
-  fonts.fontconfig.defaultFonts.monospace = [ font ];
-  programs.ghostty.settings.font-family = font;
 }
