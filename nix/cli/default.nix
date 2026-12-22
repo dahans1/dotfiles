@@ -12,7 +12,7 @@ buildNpmPackage {
   version = "1.0.0";
   src = ./.;
   inherit nodejs;
-  npmDepsHash = "sha256-jdXoUN9FGP91HuOW/92Ku4EgPUTG9STpSA1x5T+zqdQ=";
+  npmDepsHash = "sha256-6p88z8ZLFlf+n5TUPBWZngffEf+KynjtClXsalUoP8k=";
   npmFlags = [
     "--legacy-peer-deps"
     "--ignore-scripts"
