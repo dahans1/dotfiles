@@ -17,3 +17,8 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check --no-update-lock-file --print-build-logs
+      - name: Check OpenTofu
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/infra
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/infra/github
+        run: nix develop --no-update-lock-file --command mise -C infra/github run check
