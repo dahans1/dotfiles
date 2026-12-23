@@ -18,7 +18,6 @@ let
       extraSpecialArgs = mkHomeArgs hostSystem;
       modules = [
         ../nix/home.nix
-        ./home.nix
         { inherit home; }
       ];
     };
