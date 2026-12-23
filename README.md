@@ -32,3 +32,23 @@ Run the rebuild as your regular user. The script tries `git pull --ff-only` befo
 ```
 
 [Optional agent setup](.rulesync/README.md)
+
+## Monospace font
+
+Change `family` in [nix/fonts.nix](nix/fonts.nix) and rebuild. Home Manager selects the matching Nerd Fonts package from Nixpkgs and sets the family for Fontconfig, Ghostty, Zed, and WezTerm. For other fonts, install the family separately.
+
+### Windows fonts from WSL
+
+Install [Chocolatey](https://chocolatey.org/install) on Windows and make sure `choco.exe` is on your WSL path. Run WSL from a Windows terminal opened as administrator for the first install and when the font package changes. Use your regular Linux account inside WSL.
+
+After a successful WSL rebuild, `./rebuild.sh` applies `~/.config/windows/packages.config` with Chocolatey. Home Manager generates the package name and Nerd Fonts release from the pinned Nixpkgs catalog. Chocolatey installs the whole font package for Windows, while apps use only the selected family. The matching release must be available in Chocolatey.
+
+## Windows WezTerm with NixOS-WSL
+
+Install WezTerm on Windows. From NixOS, point Windows WezTerm at the shared [Lua configuration](home/.config/wezterm/wezterm.lua) once.
+
+```sh
+setx.exe WEZTERM_CONFIG_FILE "$(wslpath -w "$HOME/.dotfiles/home/.config/wezterm/wezterm.lua")"
+```
+
+On each rebuild, Home Manager syncs the Windows user variable `DEFAULT_MONOSPACE_FONT` for WezTerm and updates only `buffer_font_family` in Zed’s Windows settings. Reopen WezTerm after changing the font. It starts a shell in the `NixOS` distribution.

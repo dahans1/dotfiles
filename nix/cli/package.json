@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@christophesamueldhp/pistatusline": "0.1.5",
+    "jsonc-parser": "3.3.1",
     "pi-lens": "4.6.2",
     "rulesync": "50.0.0",
     "varlock": "1.26.0",

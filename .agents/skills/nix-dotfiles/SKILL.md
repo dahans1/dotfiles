@@ -1,6 +1,6 @@
 ---
 name: nix-dotfiles
-description: Native configuration for Nix flakes, Home Manager, NixOS-WSL, and nix-darwin, with guidance on when a custom workaround needs approval.
+description: Use only when packaging tools or programs in these dotfiles with Nix, Home Manager, NixOS-WSL, or nix-darwin. Skip application configuration and troubleshooting.
 ---
 
 # Nix dotfiles

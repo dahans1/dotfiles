@@ -1,7 +1,9 @@
-{ lib, pkgs, ... }:
-let
-  font = "iMWritingMono Nerd Font Mono";
-in
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ../nix/home.nix
@@ -16,6 +18,10 @@ in
     (lib.hm.assertions.assertPlatform "nixos/home.nix" pkgs lib.platforms.linux)
   ];
 
-  fonts.fontconfig.defaultFonts.monospace = [ font ];
-  programs.ghostty.settings.font-family = font;
+  # Native Windows apps use the Windows user profile, outside Home Manager.
+  home.activation.windowsFont = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run env NODE_PATH=${config.home.path}/lib/node_modules \
+      ${config.home.path}/bin/node ${./windows-font.cjs} \
+      ${lib.escapeShellArg config.home.sessionVariables.DEFAULT_MONOSPACE_FONT}
+  '';
 }

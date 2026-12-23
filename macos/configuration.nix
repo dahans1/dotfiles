@@ -1,4 +1,4 @@
-{ username, ... }:
+{ config, username, ... }:
 {
   imports = [ ./homebrew.nix ];
 
@@ -6,6 +6,10 @@
   nix.enable = false;
 
   nixpkgs.config.allowUnfree = true;
+
+  # Apps opened from Finder inherit their environment from launchd.
+  launchd.user.envVariables.DEFAULT_MONOSPACE_FONT =
+    config.home-manager.users.${username}.home.sessionVariables.DEFAULT_MONOSPACE_FONT;
 
   system = {
     primaryUser = username;
