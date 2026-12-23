@@ -6,7 +6,7 @@ in
   imports = [
     ../nix/home.nix
     ../nix/development.nix
-    ../linux/development.nix
+    ./development.nix
     ../nix/agents.nix
     ../nix/editors.nix
   ];

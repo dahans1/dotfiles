@@ -9,7 +9,6 @@ My development environment for **macOS, Linux, and WSL**, built from [one Nix fl
 | Platform | Architecture | Scope |
 | --- | --- | --- |
 | [macOS](macos/) | Apple silicon | System and home through [nix-darwin](https://github.com/nix-darwin/nix-darwin) |
-| [Linux](linux/), including Ubuntu on WSL | x86-64 | Home only, through standalone Home Manager |
 | [NixOS on WSL](nixos/) | x86-64 | System and home through [NixOS-WSL](https://nix-community.github.io/NixOS-WSL/install.html) |
 
 ## Make it yours

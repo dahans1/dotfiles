@@ -1,63 +1,38 @@
 {
   inputs,
-  lib,
-  mkHomeArgs,
-  systemUser,
-  ...
+  system,
+  homeManagerModule,
 }:
-
-let
-  system = "x86_64-linux";
-
-  mkWsl =
-    username:
-    inputs.nixpkgs-linux.lib.nixosSystem {
-      modules = [
-        inputs.nixos-wsl.nixosModules.default
-        inputs.home-manager.nixosModules.home-manager
-        ./wsl.nix
-        ({ pkgs, ... }: {
-          nixpkgs.hostPlatform = system;
-          nixpkgs.config.allowUnfree = true;
-          nix.settings.experimental-features = [
-            "nix-command"
-            "flakes"
-          ];
-          system.stateVersion = "26.11";
-
-          wsl.defaultUser = username;
-          programs = {
-            zsh.enable = true;
-            ssh = {
-              startAgent = true;
-              # Cache the key on first use without managing private identities.
-              hosts."github.com" = {
-                order = 100;
-                AddKeysToAgent = true;
-              };
-            };
-          };
-          users.users.${username}.shell = pkgs.zsh;
-
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            extraSpecialArgs = mkHomeArgs system;
-            users.${username} = import ./home.nix;
-          };
-        })
+username:
+inputs.nixpkgs-linux.lib.nixosSystem {
+  modules = [
+    inputs.nixos-wsl.nixosModules.default
+    inputs.home-manager.nixosModules.home-manager
+    homeManagerModule
+    ./wsl.nix
+    ({ pkgs, ... }: {
+      nixpkgs.hostPlatform = system;
+      nixpkgs.config.allowUnfree = true;
+      nix.settings.experimental-features = [
+        "nix-command"
+        "flakes"
       ];
-    };
-in
-{
-  # Avoid guessing a login name during pure evaluation or a direct root rebuild.
-  flake.nixosConfigurations = lib.optionalAttrs (systemUser != "" && systemUser != "root") {
-    wsl = mkWsl systemUser;
-  };
+      system.stateVersion = "26.11";
 
-  perSystem =
-    { pkgs, ... }:
-    lib.mkIf (pkgs.stdenv.hostPlatform.system == system) {
-      checks.wsl = builtins.seq (mkWsl "check").config.system.build.toplevel.drvPath pkgs.emptyFile;
-    };
+      wsl.defaultUser = username;
+      programs = {
+        zsh.enable = true;
+        ssh = {
+          startAgent = true;
+          # Cache the key on first use without managing private identities.
+          hosts."github.com" = {
+            order = 100;
+            AddKeysToAgent = true;
+          };
+        };
+      };
+      users.users.${username}.shell = pkgs.zsh;
+      home-manager.users.${username} = import ./home.nix;
+    })
+  ];
 }

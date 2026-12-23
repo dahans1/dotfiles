@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 {
   assertions = [
-    (lib.hm.assertions.assertPlatform "linux/development.nix" pkgs lib.platforms.linux)
+    (lib.hm.assertions.assertPlatform "nixos/development.nix" pkgs lib.platforms.linux)
   ];
 
   home = {
