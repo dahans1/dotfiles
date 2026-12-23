@@ -11,6 +11,8 @@ let
   duplicates = builtins.filter (group: builtins.length group > 1) (builtins.attrValues byOutput);
 in
 {
+  _module.args.dotfiles = "${config.home.homeDirectory}/.dotfiles";
+
   imports = [
     ./fonts.nix
     ./git.nix

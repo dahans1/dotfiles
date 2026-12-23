@@ -11,9 +11,6 @@ let
 
   mkMac =
     username:
-    let
-      homeDirectory = "/Users/${username}";
-    in
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = { inherit username; };
       modules = [
@@ -22,12 +19,12 @@ let
         inputs.home-manager.darwinModules.home-manager
         {
           nixpkgs.hostPlatform = hostSystem;
-          users.users.${username}.home = homeDirectory;
+          users.users.${username}.home = "/Users/${username}";
 
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
-            extraSpecialArgs = mkHomeArgs hostSystem { inherit username homeDirectory; };
+            extraSpecialArgs = mkHomeArgs hostSystem;
             sharedModules = [ ./home.nix ];
             users.${username} = import ../nix/home.nix;
           };

@@ -15,7 +15,7 @@ let
     home:
     inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
-      extraSpecialArgs = mkHomeArgs hostSystem home;
+      extraSpecialArgs = mkHomeArgs hostSystem;
       modules = [
         ../nix/home.nix
         ./home.nix

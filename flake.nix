@@ -46,17 +46,12 @@
       sudoUser = builtins.getEnv "SUDO_USER";
       systemUser = if sudoUser != "" then sudoUser else builtins.getEnv "USER";
 
-      mkHomeArgs =
-        system:
-        { username, homeDirectory }:
-        {
-          inherit username;
-          dotfiles = "${homeDirectory}/.dotfiles";
-          pkgsUnstable = import inputs.nixpkgs-unstable {
-            inherit system;
-            config.allowUnfree = true;
-          };
+      mkHomeArgs = system: {
+        pkgsUnstable = import inputs.nixpkgs-unstable {
+          inherit system;
+          config.allowUnfree = true;
         };
+      };
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [

@@ -16,7 +16,7 @@ let
         inputs.nixos-wsl.nixosModules.default
         inputs.home-manager.nixosModules.home-manager
         ./wsl.nix
-        ({ config, pkgs, ... }: {
+        ({ pkgs, ... }: {
           nixpkgs.hostPlatform = system;
           nixpkgs.config.allowUnfree = true;
           nix.settings.experimental-features = [
@@ -42,10 +42,7 @@ let
           home-manager = {
             useGlobalPkgs = true;
             useUserPackages = true;
-            extraSpecialArgs = mkHomeArgs system {
-              inherit username;
-              homeDirectory = config.users.users.${username}.home;
-            };
+            extraSpecialArgs = mkHomeArgs system;
             users.${username} = import ./home.nix;
           };
         })
