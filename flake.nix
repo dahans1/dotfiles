@@ -43,6 +43,9 @@
   outputs =
     inputs:
     let
+      sudoUser = builtins.getEnv "SUDO_USER";
+      systemUser = if sudoUser != "" then sudoUser else builtins.getEnv "USER";
+
       mkHomeArgs =
         system:
         { username, homeDirectory }:
@@ -62,6 +65,6 @@
         ./linux
         ./nixos
       ];
-      _module.args = { inherit mkHomeArgs; };
+      _module.args = { inherit mkHomeArgs systemUser; };
     };
 }

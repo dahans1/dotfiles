@@ -2,13 +2,12 @@
   inputs,
   lib,
   mkHomeArgs,
+  systemUser,
   ...
 }:
 
 let
   hostSystem = "aarch64-darwin";
-  sudoUser = builtins.getEnv "SUDO_USER";
-  macUser = if sudoUser != "" then sudoUser else builtins.getEnv "USER";
 
   mkMac =
     username:
@@ -40,9 +39,9 @@ in
   systems = [ hostSystem ];
   flake.darwinConfigurations.mac =
     assert lib.assertMsg (
-      macUser != "" && macUser != "root"
+      systemUser != "" && systemUser != "root"
     ) "Use --impure and run the macOS rebuild from your regular account.";
-    mkMac macUser;
+    mkMac systemUser;
 
   perSystem =
     { system, pkgs, ... }:

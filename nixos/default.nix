@@ -2,13 +2,12 @@
   inputs,
   lib,
   mkHomeArgs,
+  systemUser,
   ...
 }:
 
 let
   system = "x86_64-linux";
-  sudoUser = builtins.getEnv "SUDO_USER";
-  user = if sudoUser != "" then sudoUser else builtins.getEnv "USER";
 
   mkWsl =
     username:
@@ -55,8 +54,8 @@ let
 in
 {
   # Avoid guessing a login name during pure evaluation or a direct root rebuild.
-  flake.nixosConfigurations = lib.optionalAttrs (user != "" && user != "root") {
-    wsl = mkWsl user;
+  flake.nixosConfigurations = lib.optionalAttrs (systemUser != "" && systemUser != "root") {
+    wsl = mkWsl systemUser;
   };
 
   perSystem =
