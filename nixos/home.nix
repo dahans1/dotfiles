@@ -5,9 +5,8 @@ in
 {
   imports = [
     ../nix/home.nix
-    ../linux/home.nix
     ../nix/development.nix
-    ../linux/development.nix
+    ./development.nix
     ../nix/agents.nix
     ../nix/editors.nix
   ];
@@ -17,5 +16,4 @@ in
   ];
 
   fonts.fontconfig.defaultFonts.monospace = [ font ];
-  programs.ghostty.settings.font-family = font;
 }

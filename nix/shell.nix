@@ -30,11 +30,5 @@
         bunfix = "rm bun.lock && bun install && git add bun.lock && git rebase --continue";
       };
     };
-
-    ghostty = {
-      # Hosts opt in to config management and supply the terminal.
-      package = null;
-      settings.bell-features = "no-system,no-audio,no-attention,no-title,no-border";
-    };
   };
 }

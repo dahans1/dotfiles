@@ -1,4 +1,9 @@
-{ inputs, ... }:
+{
+  inputs,
+  lib,
+  profiles,
+  ...
+}:
 
 {
   imports = [
@@ -8,7 +13,25 @@
 
   perSystem =
     { config, pkgs, ... }:
+    let
+      username = "check";
+      linuxHome = profiles.linux {
+        inherit username;
+        homeDirectory = "/home/${username}";
+      };
+      # Force evaluation of the profile without building or activating it.
+      evalProfile = package: builtins.seq package.drvPath pkgs.emptyFile;
+    in
     {
+      checks =
+        lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          linux = evalProfile linuxHome.activationPackage;
+          wsl = evalProfile (profiles.wsl username).config.system.build.toplevel;
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          darwin = evalProfile (profiles.mac username).system;
+        };
+
       treefmt = {
         projectRootFile = "flake.nix";
         # The pre-commit flake check already runs treefmt on all tracked files.
