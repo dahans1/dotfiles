@@ -31,3 +31,15 @@ Run the rebuild as your regular user. The script tries `git pull --ff-only` befo
 ```
 
 [Optional agent setup](.rulesync/README.md)
+
+## Updating jscpd
+
+Change the version in `mise.toml` and regenerate the lock for Linux x86-64
+and Apple silicon macOS.
+
+```sh
+mise lock --platform linux-x64-musl,macos-arm64
+```
+
+Commit both mise files. Nix uses the URLs and archive checksums in `mise.lock`
+to fetch and unpack jscpd for the pre-commit hook and `nix flake check`.
