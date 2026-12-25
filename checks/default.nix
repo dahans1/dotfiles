@@ -75,7 +75,8 @@
           pass_filenames = false;
           args = [
             "--min-tokens=30"
-            "--ignore=**/package-lock.json,**/*.lock"
+            # The last one covers mise's generated dependency locks.
+            "--ignore=**/package-lock.json,**/*.lock,**/mise/locks/**"
             "--exit-code=1"
             "."
           ];
