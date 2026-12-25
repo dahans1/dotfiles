@@ -41,6 +41,8 @@
         };
         # The miseInstall activation step locks and installs these.
         tools = {
+          # Carries the pstack plugin that agents.nix loads into Pi.
+          "npm:open-pstack" = "1.0.2";
           "npm:rulesync" = "50.0.0";
           "npm:varlock" = "1.26.0";
           "npm:vite-plus" = "1.10.0";
