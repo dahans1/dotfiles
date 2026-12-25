@@ -38,8 +38,9 @@ in
       context = ../home/.pi/agent/AGENTS.md;
       mutableSettings = true;
       settings = {
-        defaultProvider = "openai-codex";
-        defaultModel = "gpt-6.2-sol";
+        defaultProvider = "claude-bridge";
+        defaultModel = "claude-sonnet-5-6";
+        defaultThinkingLevel = "xhigh";
         packages = [
           "${piDir}/pi-lens"
           "${piDir}/@christophesamueldhp/pistatusline"
