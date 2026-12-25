@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@christophesamueldhp/pistatusline": "0.1.5",
+    "@saifymatteo/pi-x-ide": "1.25.3",
     "pi-claude-bridge": "0.13.4",
     "pi-lens": "4.6.2",
     "rulesync": "50.0.0",
