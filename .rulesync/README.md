@@ -1,8 +1,8 @@
 # Agent setup
 
-Run these steps from `~/.dotfiles` after activating Home Manager. [Rulesync](https://rulesync.dyoshikawa.com/guide/global-mode) writes to the current user's home. Run it inside WSL for Linux clients.
+Run these steps from `~/.dotfiles` after running [`rebuild.sh`](../rebuild.sh). [Rulesync](https://rulesync.dyoshikawa.com/guide/global-mode) writes to the current user's home. Run it inside WSL for Linux clients.
 
-Check that `rulesync` and [Varlock](https://varlock.dev/) are on your path. The [agent module](../nix/agents.nix) supplies both when enabled.
+Check that `rulesync` and [Varlock](https://varlock.dev/) are on your path. Switching installs both with mise at the versions in the [shell module](../nix/shell.nix).
 
 ## Set up Context7
 
