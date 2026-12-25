@@ -5,17 +5,12 @@
   pkgsUnstable,
   ...
 }:
-let
-  nodejs = pkgs.nodejs_26;
-  cli = pkgs.callPackage ./cli { inherit nodejs; };
-in
 {
-  # The npm lock pins the agent helpers and Vite+ to one Node runtime.
   home = {
+    # Node runs the npm tools from mise and installs Pi's extensions.
     packages = [
       # keep-sorted start
-      cli
-      nodejs
+      pkgs.nodejs_26
       pkgsUnstable.opencode
       # keep-sorted end
     ];
