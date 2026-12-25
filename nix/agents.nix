@@ -5,6 +5,10 @@
   pkgsUnstable,
   ...
 }:
+let
+  # mise keeps `global` pointing at the version declared in shell.nix.
+  pstack = "${config.xdg.dataHome}/mise/installs/npm-open-pstack/global/node_modules/open-pstack/plugin";
+in
 {
   home = {
     # Node runs the npm tools from mise and installs Pi's extensions.
@@ -46,6 +50,9 @@
           "npm:pi-web-access@0.49.0"
           "npm:@nicknisi/pi-codesearch@0.3.17"
         ];
+        # mise installs pstack. Its npm package has no Pi manifest, so name the parts.
+        extensions = [ "${pstack}/pi/index.ts" ];
+        skills = [ "${pstack}/skills" ];
       };
     };
 
