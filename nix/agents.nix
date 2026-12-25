@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   pkgsUnstable,
   ...
@@ -24,6 +25,9 @@ in
     file = {
       "${piModules}".source = "${cli}/lib/node_modules";
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
+      ".pi/agent/claude-bridge.json".text = builtins.toJSON {
+        provider.pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+      };
     };
   };
 
@@ -39,6 +43,7 @@ in
         packages = [
           "${piDir}/pi-lens"
           "${piDir}/@christophesamueldhp/pistatusline"
+          "${piDir}/pi-claude-bridge"
         ];
       };
     };
@@ -52,6 +57,11 @@ in
         model = "gpt-6.2-astra";
         model_reasoning_effort = "xhigh";
       };
+    };
+
+    claude-code = {
+      enable = true;
+      package = pkgsUnstable.claude-code;
     };
   };
 }
