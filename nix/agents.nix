@@ -47,6 +47,8 @@ in
           "${piDir}/pi-claude-bridge"
           "${piDir}/@ldelossa/pi-ide"
           "${piDir}/@saifymatteo/pi-x-ide"
+          "${piDir}/pi-web-access"
+          "${piDir}/@nicknisi/pi-codesearch"
         ];
       };
     };
