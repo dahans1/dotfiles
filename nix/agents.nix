@@ -5,25 +5,16 @@
   pkgsUnstable,
   ...
 }:
-let
-  nodejs = pkgs.nodejs_26;
-  cli = pkgs.callPackage ./cli { inherit nodejs; };
-  piModules = ".pi/agent/dotfiles";
-  piDir = "${config.home.homeDirectory}/${piModules}";
-in
 {
-  # The npm lock pins the agent helpers and Vite+ to one Node runtime.
   home = {
+    # Node runs the npm tools from mise and installs Pi's extensions.
     packages = [
       # keep-sorted start
-      cli
-      nodejs
+      pkgs.nodejs_26
       pkgsUnstable.opencode
       # keep-sorted end
     ];
-    # Give Pi stable paths even as the locked npm package versions change.
     file = {
-      "${piModules}".source = "${cli}/lib/node_modules";
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
         provider.pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
@@ -41,12 +32,15 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
+        # Pi installs these from npm.
         packages = [
-          "${piDir}/pi-lens"
-          "${piDir}/@christophesamueldhp/pistatusline"
-          "${piDir}/pi-claude-bridge"
-          "${piDir}/@ldelossa/pi-ide"
-          "${piDir}/@saifymatteo/pi-x-ide"
+          "npm:pi-lens@4.6.2"
+          "npm:@christophesamueldhp/pistatusline@0.1.5"
+          "npm:pi-claude-bridge@0.13.4"
+          "npm:@ldelossa/pi-ide@0.7.0"
+          "npm:@saifymatteo/pi-x-ide@1.25.3"
+          "npm:pi-web-access@0.49.0"
+          "npm:@nicknisi/pi-codesearch@0.3.17"
         ];
       };
     };
