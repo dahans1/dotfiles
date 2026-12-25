@@ -17,6 +17,19 @@
       "before 9am on monday"
     ]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Bump pstack, a mise tool declared in Nix",
+      "managerFilePatterns": [
+        "/^nix/shell\\.nix$/"
+      ],
+      "matchStrings": [
+        "\"npm:(?<depName>open-pstack)\" = \"(?<currentValue>[^\"]+)\";"
+      ],
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "matchManagers": [
