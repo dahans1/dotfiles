@@ -82,10 +82,27 @@
         };
         luacheck.enable = true;
         nixf-diagnose.enable = true;
+        # Plugin and provider downloads need network access outside the Nix sandbox.
+        opentofu = {
+          enable = true;
+          package = pkgs.mise;
+          entry = "${pkgs.mise}/bin/mise -C infra/github run check";
+          files = "^infra/github/";
+          pass_filenames = false;
+          stages = [ "pre-push" ];
+        };
         shellcheck.enable = true;
         statix.enable = true;
         treefmt.enable = true;
-        typos.enable = true;
+        typos = {
+          enable = true;
+          settings.config.type.tflint = {
+            extend-glob = [ ".tflint.hcl" ];
+            extend-ignore-re = [
+              "(?s)-----BEGIN PGP PUBLIC KEY BLOCK-----.*?-----END PGP PUBLIC KEY BLOCK-----"
+            ];
+          };
+        };
       };
 
       devShells.default = pkgs.mkShellNoCC {

@@ -1,0 +1,18 @@
+[tool_config]
+locked = true
+
+[tools]
+"github:thespags/tfsortplus" = "0.0.4"
+opentofu = "1.13.11"
+tflint = "0.66.0"
+
+[tasks.check]
+description = "Check block order, formatting, lint rules and the OpenTofu configuration"
+run = [
+  "tfsortplus --check --diff",
+  "tofu fmt -check -diff",
+  "tflint --init",
+  "tflint",
+  "tofu init -backend=false -input=false -lockfile=readonly",
+  "tofu validate",
+]

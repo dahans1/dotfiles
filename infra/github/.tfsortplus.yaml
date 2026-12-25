@@ -1,0 +1,11 @@
+order:
+  - terraform
+  - variable\..*
+  - provider\..*
+  - data\..*
+  - (import|moved|removed)
+  - module\..*
+  - resource\..*
+ignore:
+  # Keep the provider lock and TFLint configuration intact.
+  - .*\.hcl
