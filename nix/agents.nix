@@ -44,6 +44,7 @@ in
           "${piDir}/pi-lens"
           "${piDir}/@christophesamueldhp/pistatusline"
           "${piDir}/pi-claude-bridge"
+          "${piDir}/@ldelossa/pi-ide"
           "${piDir}/@saifymatteo/pi-x-ide"
         ];
       };
