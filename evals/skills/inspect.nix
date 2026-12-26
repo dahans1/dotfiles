@@ -16,7 +16,10 @@ let
       files = builtins.filter (x: x.enable) (builtins.attrValues cfg.home.file);
       targets = map (x: x.target) files;
       aliases = cfg.programs.zsh.shellAliases;
-      tmuxConfig = cfg.xdg.configFile."tmux/tmux.conf".text or null;
+      tmuxFiles = builtins.filter (file: lib.hasSuffix "tmux.conf" file.target) files;
+      tmuxConfig = lib.concatMapStringsSep "\n" (
+        file: lib.optionalString (file.text != null) file.text
+      ) tmuxFiles;
     in
     {
       packages = map (p: p.name) cfg.home.packages;
@@ -36,10 +39,8 @@ let
         };
       };
       tmux = {
-        files = builtins.filter (lib.hasSuffix "tmux.conf") targets;
-        mouse = builtins.filter (lib.hasInfix "mouse") (
-          lib.splitString "\n" (lib.optionalString (tmuxConfig != null) tmuxConfig)
-        );
+        files = map (file: file.target) tmuxFiles;
+        mouse = builtins.filter (lib.hasInfix "mouse") (lib.splitString "\n" tmuxConfig);
       };
       ghostty = {
         inherit (cfg.programs.ghostty) enable settings;
