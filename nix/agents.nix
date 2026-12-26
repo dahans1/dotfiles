@@ -17,8 +17,16 @@
     file = {
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
-        provider.pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+        provider = {
+          pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+          # Send only Pi's system prompt, without Claude Code's in front.
+          systemPromptPreset = false;
+        };
       };
+      # pstack has no model table for claude-bridge and would fall back to anthropic.
+      ".pi/agent/pstack-models.md".text = ''
+        pi models: opus=claude-bridge/claude-opus-5-6, fable=claude-bridge/claude-fable-5-2, sonnet=claude-bridge/claude-sonnet-5-6, haiku=claude-bridge/claude-haiku-5-5
+      '';
     };
   };
 
@@ -32,7 +40,7 @@
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        # Pi installs these from npm.
+        # Pi installs these from npm and GitHub.
         packages = [
           "npm:pi-lens@4.6.2"
           "npm:@christophesamueldhp/pistatusline@0.1.5"
@@ -41,6 +49,7 @@
           "npm:@saifymatteo/pi-x-ide@1.25.3"
           "npm:pi-web-access@0.49.0"
           "npm:@nicknisi/pi-codesearch@0.3.17"
+          "git:github.com/michael-denyer/pstack-claude@8c884415949b760d67671f030ee275be78cf7dbd" # v1.0.2
         ];
       };
     };
