@@ -7,7 +7,6 @@ in
     ../nix/home.nix
     ../nix/development.nix
     ./development.nix
-    ../nix/agents.nix
     ../nix/editors.nix
   ];
 

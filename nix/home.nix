@@ -14,6 +14,7 @@ in
   _module.args.dotfiles = "${config.home.homeDirectory}/.dotfiles";
 
   imports = [
+    ./agents.nix
     ./fonts.nix
     ./git.nix
     ./nixd.nix
