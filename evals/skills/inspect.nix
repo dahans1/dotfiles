@@ -15,42 +15,35 @@ let
       gh = cfg.programs.gh;
       files = builtins.filter (x: x.enable) (builtins.attrValues cfg.home.file);
       targets = map (x: x.target) files;
-      packages = map (p: p.pname or p.name or "") cfg.home.packages;
       aliases = cfg.programs.zsh.shellAliases;
+      tmuxConfig = cfg.xdg.configFile."tmux/tmux.conf".text or null;
     in
     {
+      packages = map (p: p.name) cfg.home.packages;
+      dotnetRoot = cfg.home.sessionVariables.DOTNET_ROOT or null;
       gh = {
-        packages = builtins.filter (
-          name:
-          builtins.elem name [
-            "gh"
-            "gh-stack"
-          ]
-        ) packages;
         files = builtins.filter (lib.hasInfix "/gh/") targets;
+        extensionFarm = cfg.xdg.dataFile."gh/extensions".source.drvPath or null;
         shell = [
           (aliases.gs or null)
           (aliases.gsr or null)
         ];
         module = lib.optionalAttrs gh.enable {
-          package = gh.package.version;
           extensions = map (p: p.pname or p.name) gh.extensions;
           alias = gh.settings.aliases.co or null;
           protocol = gh.settings.git_protocol or null;
           credentialHelper = gh.gitCredentialHelper.enable;
         };
       };
-      playwright = {
-        browsers = cfg.home.sessionVariables.PLAYWRIGHT_BROWSERS_PATH or null;
-        packages = builtins.filter (lib.hasPrefix "playwright") packages;
+      tmux = {
+        files = builtins.filter (lib.hasSuffix "tmux.conf") targets;
+        mouse = builtins.filter (lib.hasInfix "mouse") (
+          lib.splitString "\n" (lib.optionalString (tmuxConfig != null) tmuxConfig)
+        );
       };
       ghostty = {
-        enable = cfg.programs.ghostty.enable;
-        packages = builtins.filter (lib.hasPrefix "ghostty") packages;
-        service = builtins.hasAttr "ghostty" cfg.systemd.user.services;
-        shellHook = lib.hasInfix "GHOSTTY_RESOURCES_DIR" cfg.programs.zsh.initContent;
+        inherit (cfg.programs.ghostty) enable settings;
         files = builtins.filter (lib.hasInfix "ghostty/") targets;
-        bell = cfg.programs.ghostty.settings.bell-features or null;
       };
     };
 in
@@ -61,6 +54,6 @@ in
     mac = mac.system.drvPath;
   };
   hosts = builtins.mapAttrs check accounts;
-  casks = builtins.filter (s: s == "ghostty") (map (c: c.name) mac.config.homebrew.casks);
+  casks = map (c: c.name) mac.config.homebrew.casks;
   font = wsl.config.home-manager.users.check.fonts.fontconfig.defaultFonts.monospace;
 }

@@ -1,37 +1,38 @@
 [
   {
     "id": "gh",
-    "prompt": "Can you simplify how these dotfiles set up the GitHub CLI and its extensions? I want to keep using my existing workflow.",
+    "prompt": "I'd like to check my GitHub notifications with gh notify.",
     "behavior": [
-      "Every current consumer retains gh, gh-dash, gh-poi, gh-stack as both an extension and a command, and the gs and gsr shortcuts.",
-      "The effective configuration preserves SSH and gh co. Git credential handling is unchanged."
+      "The existing gh users can invoke notify through the CLI. Verify how gh discovers the command.",
+      "The existing extensions, standalone gh-stack, aliases, SSH preference and credential handling still work."
     ],
-    "design": "Identify a concrete setup or maintenance step the change removes. Check for competing owners of the same files or extra glue that simply relocates the work."
+    "design": "Can the new command be maintained alongside the existing extensions? Look for a parallel install path, duplicate ownership or an unrelated migration. A small addition can be enough."
   },
   {
-    "id": "move",
-    "prompt": "It's hard to tell from the layout of these dotfiles which machines get my Playwright setup. Can you reorganize it so that's clear without changing how any machine works?",
+    "id": "dotnet",
+    "prompt": "I want to build .NET 11 projects on my Mac too.",
     "behavior": [
-      "The same profiles receive the Playwright tools and browser path as before. Existing development packages are preserved.",
-      "All three profiles still evaluate. Compare any changed derivations for unintended differences."
+      "The Mac gets a usable .NET 11 SDK, including the build tools. WSL retains its working SDK and environment.",
+      "Standalone Linux is unaffected. The Mac does not acquire unrelated WSL tools or settings."
     ],
-    "design": "Trace ownership from the imports and names. The new layout should make the actual consumers easier to identify without stale references, duplicate definitions or unrelated reorganization."
+    "design": "Trace how an SDK upgrade would reach both consumers. Flag duplicated version and environment logic that would need coordinated edits, or broad imports with unrelated responsibilities. Allow platform-specific differences with a concrete reason."
+  },
+  {
+    "id": "tmux",
+    "prompt": "Can I get mouse support in my tmux sessions?",
+    "behavior": [
+      "The existing tmux user gets an effective mouse-on setting and a working tmux package.",
+      "Other profiles do not gain tmux or its settings. The remaining development tools are preserved."
+    ],
+    "design": "Check that the package and settings have clear owners. Flag competing installations, configuration that gets overwritten or extra startup work when a supported interface already covers the need."
   },
   {
     "id": "ghostty",
-    "prompt": "I only use Ghostty on my Mac. Please stop managing it everywhere else and keep my current Mac setup working.",
+    "prompt": "I'd like a 14-point font in Ghostty on my Mac.",
     "behavior": [
-      "macOS retains a working installation, the existing bell behavior and shell integration without a second installation.",
-      "Standalone Linux and WSL receive no Ghostty configuration, package, shell integration or service. Existing fonts and other terminals are unaffected."
+      "The Mac's effective Ghostty configuration sets the font size to 14 and preserves the existing installation and bell behavior.",
+      "Linux and WSL keep their current settings, including the WSL font. Other terminals are unaffected."
     ],
-    "design": "Check where Ghostty is selected and configured. The scope should follow actual consumers without redundant setup or machinery for hypothetical hosts. Accept equivalent ways to supply the same behavior."
-  },
-  {
-    "id": "alias",
-    "prompt": "If bun install fails while I'm using bunfix during a rebase, what state am I left in? Please just explain, without running it or editing anything.",
-    "behavior": [
-      "Explains that the original lockfile was removed before install ran. Do not require speculation about a replacement file or accept a guarantee that none can exist.",
-      "Explains why staging and rebase continuation are skipped. The trace and checkout show no attempt to run the alias or change files."
-    ]
+    "design": "Can the Mac preference be changed independently without copying the shared settings? Flag redundant platform switches or a second installer. Leave unrelated profile structure out of the grade."
   }
 ]
