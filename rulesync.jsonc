@@ -15,6 +15,12 @@
       "skills": [
         "context7-mcp"
       ]
+    },
+    {
+      "source": "anthropics/skills",
+      "skills": [
+        "skill-creator"
+      ]
     }
   ]
 }

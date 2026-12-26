@@ -4,6 +4,12 @@ Run these steps from `~/.dotfiles` after activating Home Manager. [Rulesync](htt
 
 Check that `rulesync` and [Varlock](https://varlock.dev/) are on your path. The [agent module](../nix/agents.nix) supplies both when enabled.
 
+## Skill scope
+
+Rulesync shares Context7 and [Anthropic's skill creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) across repositories. Codex also ships a skill named `skill-creator`. To select Anthropic's version explicitly, reference `~/.agents/skills/skill-creator/SKILL.md`.
+
+The [Nix skills](../.agents/skills/) belong to this repository. Their [evaluation suite](../evals/skills/) runs separately from Rulesync and CI.
+
 ## Set up Context7
 
 If you already have a local key, skip this step. Otherwise, enter it at the prompt. This command refuses to overwrite an existing file.
