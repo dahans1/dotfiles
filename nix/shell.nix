@@ -23,30 +23,16 @@
     # Keep the Lua source accessible to the Windows client as well.
     "wezterm/wezterm.lua".source =
       config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/wezterm.lua";
+    # A real file, so Renovate can bump the tool versions in it.
+    "mise/config.toml".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/mise/config.toml";
     # Outside the store, so `mise lock` can update it.
     "mise/mise.lock".source =
       config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/mise/mise.lock";
   };
 
   programs = {
-    mise = {
-      enable = true;
-      globalConfig = {
-        settings = {
-          # Respect Node versions pinned in .nvmrc and .node-version.
-          idiomatic_version_file_enable_tools = [ "node" ];
-          # Global tools install only what the repo's lockfile records.
-          locked = true;
-          locked_scopes = [ "global" ];
-        };
-        # The miseInstall activation step locks and installs these.
-        tools = {
-          "npm:rulesync" = "50.0.0";
-          "npm:varlock" = "1.26.0";
-          "npm:vite-plus" = "1.10.0";
-        };
-      };
-    };
+    mise.enable = true;
 
     zsh = {
       enable = true;
