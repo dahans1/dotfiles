@@ -17,19 +17,6 @@
       "before 9am on monday"
     ]
   },
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "Bump SHA-pinned Pi git packages along with their tag comment",
-      "managerFilePatterns": [
-        "/^nix/agents\\.nix$/"
-      ],
-      "matchStrings": [
-        "\"git:github\\.com/(?<depName>[^@\"]+)@(?<currentDigest>[a-f0-9]{40})\" # (?<currentValue>v\\S+)"
-      ],
-      "datasourceTemplate": "github-tags"
-    }
-  ],
   "packageRules": [
     {
       "matchManagers": [

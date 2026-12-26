@@ -2,6 +2,12 @@
 
 lockfile_version = 3
 
+[[tools."npm:open-pstack"]]
+version = "1.0.2"
+aube = { path = "locks/npm-open-pstack/1.0.2", digest = "sha256:880dd52c48b0a8e52f773e994e2753cc08bf43335a54b615cde31c8a3c234832" }
+backend = "npm:open-pstack"
+specifiers = ["1.0.2"]
+
 [[tools."npm:rulesync"]]
 version = "50.0.0"
 aube = { path = "locks/npm-rulesync/50.0.0", digest = "sha256:76297989e12612ec877a511759ee7618bfc6eab764eec6456f5a60fb8cd899f0" }

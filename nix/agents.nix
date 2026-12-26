@@ -5,6 +5,9 @@
   pkgsUnstable,
   ...
 }:
+let
+  pstack = "${config.xdg.dataHome}/mise/installs/npm-open-pstack/global/node_modules/open-pstack/plugin";
+in
 {
   home = {
     # Node runs the npm tools from mise and installs Pi's extensions.
@@ -42,7 +45,6 @@
         defaultThinkingLevel = "xhigh";
         packages = [
           # keep-sorted start
-          "git:github.com/michael-denyer/pstack-claude@8c884415949b760d67671f030ee275be78cf7dbd" # v1.0.2
           "npm:@christophesamueldhp/pistatusline@0.1.5"
           "npm:@ldelossa/pi-ide@0.7.0"
           "npm:@nicknisi/pi-codesearch@0.3.17"
@@ -52,6 +54,9 @@
           "npm:pi-web-access@0.49.0"
           # keep-sorted end
         ];
+        # mise installs pstack. Its npm package doesn't tell Pi what to load.
+        extensions = [ "${pstack}/pi/index.ts" ];
+        skills = [ "${pstack}/skills" ];
       };
     };
 
