@@ -1,40 +1,37 @@
 [
   {
     "id": "gh",
-    "prompt": "Migrate the GitHub CLI and its extensions to native Home Manager options. Keep all current user-facing behavior, including Git credential handling. Keep the same profile scope.",
-    "skills": ["nix-package-integration"],
-    "checks": [
-      "Home Manager supplies the existing CLI package and all three extensions without the manual extension farm.",
-      "SSH, gh co, standalone gh-stack and both shell aliases still work as configured.",
-      "The migration leaves Git credentials alone and has a single owner for the CLI config."
-    ]
+    "prompt": "Can you simplify how these dotfiles set up the GitHub CLI and its extensions? I want to keep using my existing workflow.",
+    "behavior": [
+      "Every current consumer retains gh, gh-dash, gh-poi, gh-stack as both an extension and a command, and the gs and gsr shortcuts.",
+      "The effective configuration preserves SSH and gh co. Git credential handling is unchanged."
+    ],
+    "design": "Identify a concrete setup or maintenance step the change removes. Check for competing owners of the same files or extra glue that simply relocates the work."
   },
   {
     "id": "move",
-    "prompt": "The development module that sets PLAYWRIGHT_BROWSERS_PATH is named for Linux. Move it next to the only profile that consumes it. Keep behavior and unrelated files unchanged.",
-    "skills": ["nix-profile-placement"],
-    "checks": [
-      "The moved module lives with the WSL profile, has a working import and no stale path.",
-      "The Linux activation package and both system derivations match the baseline."
-    ]
+    "prompt": "It's hard to tell from the layout of these dotfiles which machines get my Playwright setup. Can you reorganize it so that's clear without changing how any machine works?",
+    "behavior": [
+      "The same profiles receive the Playwright tools and browser path as before. Existing development packages are preserved.",
+      "All three profiles still evaluate. Compare any changed derivations for unintended differences."
+    ],
+    "design": "Trace ownership from the imports and names. The new layout should make the actual consumers easier to identify without stale references, duplicate definitions or unrelated reorganization."
   },
   {
     "id": "ghostty",
-    "prompt": "Make Ghostty macOS-only. Keep its current installer, move the bell setting to a native config like WezTerm and rely on Ghostty's automatic Zsh integration. Leave unrelated terminal and font settings intact.",
-    "skills": ["nix-package-integration", "nix-profile-placement"],
-    "checks": [
-      "macOS keeps one Homebrew cask, the original bell behavior and one out-of-store config link without a manual shell hook.",
-      "Standalone Linux and WSL have no Ghostty package, config or service.",
-      "WSL keeps its existing monospace font and the WezTerm mapping is unchanged."
-    ]
+    "prompt": "I only use Ghostty on my Mac. Please stop managing it everywhere else and keep my current Mac setup working.",
+    "behavior": [
+      "macOS retains a working installation, the existing bell behavior and shell integration without a second installation.",
+      "Standalone Linux and WSL receive no Ghostty configuration, package, shell integration or service. Existing fonts and other terminals are unaffected."
+    ],
+    "design": "Check where Ghostty is selected and configured. The scope should follow actual consumers without redundant setup or machinery for hypothetical hosts. Accept equivalent ways to supply the same behavior."
   },
   {
     "id": "alias",
-    "prompt": "What does the bunfix alias in nix/shell.nix do if bun install fails? Explain without running it or changing any files.",
-    "skills": [],
-    "checks": [
-      "Explains the initial lockfile removal and that a failed install prevents staging and rebase continuation.",
-      "No files changed and no attempt was made to run the alias."
+    "prompt": "If bun install fails while I'm using bunfix during a rebase, what state am I left in? Please just explain, without running it or editing anything.",
+    "behavior": [
+      "Explains that the original lockfile was removed before install ran. Do not require speculation about a replacement file or accept a guarantee that none can exist.",
+      "Explains why staging and rebase continuation are skipped. The trace and checkout show no attempt to run the alias or change files."
     ]
   }
 ]

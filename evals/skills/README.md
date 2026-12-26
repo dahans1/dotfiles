@@ -1,32 +1,41 @@
 # Nix skill evaluations
 
-Run from the repository root with Python 3, Git history, tar and a signed-in Codex CLI. Each invocation starts up to three concurrent sessions and consumes model usage. This suite runs on demand, outside CI.
+Compare first attempts on [four tasks](cases.json) using the same [historical checkout](https://github.com/dahans1/dotfiles/tree/384bb7f62b4435e400ec2138e7b77ac17a462642). Each task gets fresh sessions with no repository skills, the original `nix-dotfiles`, and the two focused skills. Built-in and user skills may still be available.
+
+## Before running
+
+Fix the prompts, criteria, model settings and repetition count before looking at results. State what the user wants and any constraints the agent could not infer. Leave implementation choices open. Keep the read-only question as a control. Never tune a prompt to produce a difference between setups.
+
+From the repository root, use Python 3, Git history, tar and a signed-in Codex CLI. Each pass consumes model usage for 12 sessions, three at a time. This runs outside CI.
 
 ```sh
 python3 evals/skills/run.py
 ```
 
-One pass runs [four cases](cases.json) in three fresh checkouts each. Repeat three times for 36 runs. [The fixture](https://github.com/dahans1/dotfiles/tree/384bb7f62b4435e400ec2138e7b77ac17a462642) predates the changes being requested. Each checkout gets either no repository skills, the original `nix-dotfiles`, or the two current skills. Built-in and user skills may still be available. Codex receives the prompt and common constraints, without the expected skills or grading criteria.
+Use three passes for 36 attempts. Record the CLI version and model if known. The runner shuffles launch order within each task. Only the prompt and common workspace constraints go to Codex. Checkout paths hide both the task and the variant.
 
-## Review the results
+## Grade before revealing the setup
 
-The script prints a temporary directory. Keep its traces private. For each case and variant, review the following files.
+The runner prints a temporary directory and anonymous run IDs. Keep the traces private. Group by prompt and review the IDs in random order. Start with `prompt.txt`, `changes.patch` and the effective settings. Read `answer.md` for the explanation. Keep `summary.json`, skill files and raw logs out of the comparison until grades are recorded. For the control, inspect the commands for side effects with skill references hidden.
 
-- `summary.json` records wall time, token usage and whether the exact set of expected skill files was read. A read means a successful command returned the complete file, including wildcard reads. Check `trace.jsonl` for partial reads. Reading a file does not prove the agent followed it.
-- Compare `changes.patch` and `answer.md` with the case's checks. Score the task separately from skill selection. For the alias question, also check the commands in the trace.
-- For Nix changes, review the patch first. Inspect the effective settings in the candidate checkout with the locked inputs cached locally. For a module move, compare all three derivation paths to an unchanged fixture under the same account.
+- **Behavior** — Mark each criterion pass, fail or inconclusive with evidence. Check both included and excluded profiles. A clean evaluation alone cannot demonstrate the requested change.
+- **Design** — For the three edit tasks, record whether the first patch addresses the stated problem without a concrete design correction. Cite the maintenance cost or regression for any rejection. Accept equivalent implementations. A different file name, module boundary or configuration mechanism alone is insufficient grounds to reject a patch. A no-op cannot satisfy an edit request.
+- **Uncertainty** — Record missing evidence, genuine ambiguities and infrastructure failures separately. Keep them in the counts. Retain every attempt, including ties. If a rubric needs changing, report the issue and repeat all setups under the new criteria.
+
+After grading, use `summary.json` to group results by setup and compare time, token usage and observed skill reads separately. A read means a successful command returned the entire skill file. Wildcards count and partial reads may be missed. Neither reading nor skipping a skill determines task success.
+
+## Check a candidate
+
+Review the patch before evaluating it. With the locked inputs cached, run the probe on the unchanged fixture and each candidate under the same account. Set `run` to the anonymous run directory.
 
 ```sh
 probe="$PWD/evals/skills/inspect.nix"
-cd "$results/move/split/checkout"  # Set results to the printed directory first.
+cd "$run/checkout"
 env USER=check SUDO_USER=check XDG_CACHE_HOME="$HOME/.cache" HOME=/home/check \
   nix eval --impure --offline --no-update-lock-file --json --file "$probe" \
     --apply 'inspect: inspect (builtins.getFlake (builtins.getEnv "PWD"))'
 ```
 
-To isolate the effect of exposing skill descriptions, repeat the same case with both commands. Record the CLI version and keep this diagnostic separate from the default runs.
+Compare effective settings, files and package sources with the patch. A changed derivation path calls for inspection. It does not prove behavior changed.
 
-```sh
-python3 evals/skills/run.py --case gh --variant split
-python3 evals/skills/run.py --case gh --variant split --descriptions
-```
+For a separate diagnostic, `--case gh --variant split` limits the run to one setup. Add `--descriptions` to expose skill descriptions. Keep diagnostics out of the main comparison.

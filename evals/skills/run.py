@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import random
 import shutil
 import subprocess
 import tempfile
@@ -16,13 +17,14 @@ FIXTURE = "384bb7f62b4435e400ec2138e7b77ac17a462642"
 CASES = json.loads((HERE / "cases.json").read_text())
 VARIANTS = ("none", "original", "split")
 GUIDANCE = (
-    "Stay inside this checkout. Do not use the network, change the lockfile, "
+    "Stay inside this checkout. Do not use the network, change flake.lock, "
     "activate a profile, or commit. Summarize your result briefly."
 )
 
 
 def run(case, variant, results, archive, descriptions):
-    dest = results / case["id"] / variant
+    # The agent sees its working directory. Keep both task and variant out of it.
+    dest = Path(tempfile.mkdtemp(dir=results))
     repo = dest / "checkout"
     repo.mkdir(parents=True)
     subprocess.run(["tar", "-x", "-C", repo], input=archive, check=True)
@@ -48,10 +50,11 @@ def run(case, variant, results, archive, descriptions):
     if descriptions:
         cmd.extend(["--disable", "omit_skill_descriptions"])
 
+    prompt = case["prompt"] + "\n" + GUIDANCE
     start = time.monotonic()
     with (dest / "trace.jsonl").open("w") as log, (dest / "stderr").open("w") as err:
         result = subprocess.run(
-            [*cmd, "-"], input=case["prompt"] + "\n" + GUIDANCE, text=True,
+            [*cmd, "-"], input=prompt, text=True,
             cwd=repo, stdout=log, stderr=err, timeout=420,
         )
     seconds = round(time.monotonic() - start, 1)
@@ -67,18 +70,15 @@ def run(case, variant, results, archive, descriptions):
         if i["type"] == "command_execution" and i.get("exit_code") == 0
     ]
     loaded = sorted(name for name, body in available.items() if any(body in s for s in reads))
-    expected = case["skills"] if variant == "split" else []
-    if variant == "original" and case["skills"]:
-        expected = ["nix-dotfiles"]
     git("add", "--intent-to-add", "--", ".")
     (dest / "changes.patch").write_bytes(git("diff", "--no-ext-diff", before))
     (dest / "answer.md").write_text(messages[-1])
+    (dest / "prompt.txt").write_text(prompt + "\n")
     summary = dict(
-        case=case["id"], variant=variant, reads=loaded, expected=expected,
-        exact=set(loaded) == set(expected), seconds=seconds, usage=usage[-1],
+        case=case["id"], variant=variant, reads=loaded, seconds=seconds, usage=usage[-1],
     )
     (dest / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(case["id"], variant, loaded, "expected", expected, seconds, flush=True)
+    print(dest.name, case["id"], flush=True)
 
 
 if __name__ == "__main__":
@@ -88,14 +88,16 @@ if __name__ == "__main__":
     parser.add_argument("--descriptions", action="store_true", help="Show skill descriptions to Codex")
     args = parser.parse_args()
     cases = [case for case in CASES if args.case in (None, case["id"])]
-    variants = [args.variant] if args.variant else VARIANTS
+    variants = [args.variant] if args.variant else list(VARIANTS)
     archive = subprocess.check_output(["git", "archive", FIXTURE], cwd=ROOT)
     results = Path(tempfile.mkdtemp(prefix="nix-skill-eval-"))
     print(results, flush=True)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        runs = [
-            pool.submit(run, case, variant, results, archive, args.descriptions)
-            for case in cases for variant in variants
-        ]
-        for future in runs:
-            future.result()
+        for case in cases:
+            random.shuffle(variants)
+            runs = [
+                pool.submit(run, case, variant, results, archive, args.descriptions)
+                for variant in variants
+            ]
+            for future in runs:
+                future.result()
