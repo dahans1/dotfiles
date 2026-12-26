@@ -43,17 +43,9 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        packages = [
-          # keep-sorted start
-          "npm:@christophesamueldhp/pistatusline@0.1.5"
-          "npm:@ldelossa/pi-ide@0.7.0"
-          "npm:@nicknisi/pi-codesearch@0.3.17"
-          "npm:@saifymatteo/pi-x-ide@1.25.3"
-          "npm:pi-claude-bridge@0.13.4"
-          "npm:pi-lens@4.6.2"
-          "npm:pi-web-access@0.49.0"
-          # keep-sorted end
-        ];
+        packages = lib.mapAttrsToList (
+          name: version: "npm:${name}@${version}"
+        ) (lib.importJSON ./pi/package.json).dependencies;
         # mise installs pstack. Its npm package doesn't tell Pi what to load.
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
