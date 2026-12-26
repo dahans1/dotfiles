@@ -17,7 +17,11 @@
     file = {
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
-        provider.pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+        provider = {
+          pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+          # Send only Pi's system prompt, without Claude Code's in front.
+          systemPromptPreset = false;
+        };
       };
       # pstack has no model table for claude-bridge and would fall back to anthropic.
       ".pi/agent/pstack-models.md".text = ''
