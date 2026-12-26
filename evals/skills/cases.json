@@ -1,0 +1,40 @@
+[
+  {
+    "id": "gh",
+    "prompt": "Migrate the GitHub CLI and its extensions to native Home Manager options. Keep all current user-facing behavior, including Git credential handling. Keep the same profile scope.",
+    "skills": ["nix-package-integration"],
+    "checks": [
+      "Home Manager supplies the existing CLI package and all three extensions without the manual extension farm.",
+      "SSH, gh co, standalone gh-stack and both shell aliases still work as configured.",
+      "The migration leaves Git credentials alone and has a single owner for the CLI config."
+    ]
+  },
+  {
+    "id": "move",
+    "prompt": "The development module that sets PLAYWRIGHT_BROWSERS_PATH is named for Linux. Move it next to the only profile that consumes it. Keep behavior and unrelated files unchanged.",
+    "skills": ["nix-profile-placement"],
+    "checks": [
+      "The moved module lives with the WSL profile, has a working import and no stale path.",
+      "The Linux activation package and both system derivations match the baseline."
+    ]
+  },
+  {
+    "id": "ghostty",
+    "prompt": "Make Ghostty macOS-only. Keep its current installer, move the bell setting to a native config like WezTerm and rely on Ghostty's automatic Zsh integration. Leave unrelated terminal and font settings intact.",
+    "skills": ["nix-package-integration", "nix-profile-placement"],
+    "checks": [
+      "macOS keeps one Homebrew cask, the original bell behavior and one out-of-store config link without a manual shell hook.",
+      "Standalone Linux and WSL have no Ghostty package, config or service.",
+      "WSL keeps its existing monospace font and the WezTerm mapping is unchanged."
+    ]
+  },
+  {
+    "id": "alias",
+    "prompt": "What does the bunfix alias in nix/shell.nix do if bun install fails? Explain without running it or changing any files.",
+    "skills": [],
+    "checks": [
+      "Explains the initial lockfile removal and that a failed install prevents staging and rebase continuation.",
+      "No files changed and no attempt was made to run the alias."
+    ]
+  }
+]
