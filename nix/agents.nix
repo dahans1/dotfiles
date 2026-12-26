@@ -40,7 +40,6 @@
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        # Pi installs these from npm and GitHub.
         packages = [
           "npm:pi-lens@4.6.2"
           "npm:@christophesamueldhp/pistatusline@0.1.5"

@@ -1,14 +1,10 @@
-# Linked to ~/.config/mise/config.toml. It lives here, not in Nix, so Renovate
-# can read it.
+# This lives here, not in Nix, so Renovate can read it.
 
 [settings]
-# Respect Node versions pinned in .nvmrc and .node-version.
 idiomatic_version_file_enable_tools = ["node"]
-# Global tools install only what mise.lock records.
 locked = true
 locked_scopes = ["global"]
 
-# Rebuilding locks and installs these.
 [tools]
 "npm:rulesync" = "50.0.0"
 "npm:varlock" = "1.26.0"
