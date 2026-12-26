@@ -23,10 +23,10 @@
           systemPromptPreset = false;
         };
       };
-      # pstack has no model table for claude-bridge and would fall back to anthropic.
-      ".pi/agent/pstack-models.md".text = ''
-        pi models: opus=claude-bridge/claude-opus-5-6, fable=claude-bridge/claude-fable-5-2, sonnet=claude-bridge/claude-sonnet-5-6, haiku=claude-bridge/claude-haiku-5-5
-      '';
+      # pstack adds this whole file to every system prompt, so keep notes about it here.
+      # Its `pi models:` line is needed because pstack has no model table for claude-bridge
+      # and would fall back to anthropic.
+      ".pi/agent/pstack-models.md".source = ../home/.pi/agent/pstack-models.md;
     };
   };
 
