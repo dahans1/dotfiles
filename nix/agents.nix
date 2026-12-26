@@ -36,7 +36,7 @@
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        # Pi installs these from npm.
+        # Pi installs these from npm and GitHub.
         packages = [
           "npm:pi-lens@4.6.2"
           "npm:@christophesamueldhp/pistatusline@0.1.5"
@@ -45,6 +45,7 @@
           "npm:@saifymatteo/pi-x-ide@1.25.3"
           "npm:pi-web-access@0.49.0"
           "npm:@nicknisi/pi-codesearch@0.3.17"
+          "git:github.com/michael-denyer/pstack-claude@8c884415949b760d67671f030ee275be78cf7dbd" # v1.0.2
         ];
       };
     };
