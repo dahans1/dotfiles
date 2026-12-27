@@ -1,4 +1,3 @@
-{ lib, pkgs, ... }:
 let
   font = "iMWritingMono Nerd Font Mono";
 in
@@ -8,10 +7,6 @@ in
     ../nix/development.nix
     ./development.nix
     ../nix/editors.nix
-  ];
-
-  assertions = [
-    (lib.hm.assertions.assertPlatform "nixos/home.nix" pkgs lib.platforms.linux)
   ];
 
   fonts.fontconfig.defaultFonts.monospace = [ font ];
