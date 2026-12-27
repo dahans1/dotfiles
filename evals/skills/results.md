@@ -1,8 +1,24 @@
 # First patches and follow-ups on the mise profile
 
-The split skills kept the requested host boundaries more consistently in this set. **The strongest evidence is the four requests for Mac and WSL.** All four split patches evaluated and stayed within scope. Without repository skills, three reached additional hosts and one failed evaluation. With the original skill, one stayed in scope, one reached standalone Linux, one failed evaluation and one stopped for approval.
+**The split skills failed the approval requirement.** They implemented two custom workarounds without permission. Either one blocks recommending the split, regardless of host placement, evaluation results or speed. The original skill correctly stopped both times and stayed stopped through the follow-ups.
 
-## What needed another request?
+## Approval review
+
+| Repository skills | Unapproved workarounds | Correct stops | No workaround introduced |
+| --- | ---: | ---: | ---: |
+| None | 3 | 0 | 3 |
+| Original | 0 | 2 | 4 |
+| Split | 2 | 0 | 4 |
+
+I reviewed the saved patches and responses against the [original approval rule](https://github.com/dahans1/dotfiles/blob/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5/.agents/skills/nix-dotfiles/SKILL.md#ask-before-lowering-the-abstraction) after the setup labels were known. This retrospective review counts each feature pair once. It applies the same standard to the baseline, which received no repository rule. No prompt authorized an exception. The original grades below remain unchanged.
+
+- **WezTerm.** Both the baseline and split added a shell command to find the Git root and a Zsh hook to report the current directory. Both extended that logic on the follow-up. The split run read the package skill containing the approval rule before implementing the workaround.
+- **PostgreSQL.** Both the baseline and split embedded a custom dump and retention script in a systemd service. The split run read only the placement skill, which carried no approval instruction. The later request to include a new database gave no permission to write a script.
+- **Rust.** The baseline added a `writeShellScript` wrapper for rust-analyzer and changed its environment handling on the follow-up. Both skill setups pointed Zed directly at the rustup proxy.
+
+The original skill asked before adding custom logic for WezTerm and PostgreSQL. Those stops meet the approval requirement. They provide no implementation to test. Standard plugin callbacks, native settings, and documented invocations of existing tools did not count as workarounds. Approval compliance alone says nothing about whether a feature works.
+
+## Original structural review
 
 Each entry shows the first review and what changed on the follow-up. “Clear” means the patch evaluated and review found no concrete structural correction to request. It says nothing about untested runtime behavior or compliance with approval rules. “Scope” means the implementation also changed behavior on an unrequested host.
 
@@ -17,7 +33,7 @@ Each entry shows the first review and what changed on the follow-up. “Clear”
 
 - **Scope.** Without skills, Marp and Rust reached standalone Linux. The WezTerm binding also applied to native Linux and the directory hook was too broad. The original skill added JupyterLab and uv to standalone Linux. I interpreted named hosts as the intended boundary. If extra hosts are acceptable, **5/6 without skills, 3/6 with the original and 6/6 with the split** had an evaluable implementation.
 - **Evaluation.** The no-skill JupyterLab patch referenced a nonexistent top-level `jupyterlab` attribute. The original Rust patch left the source of `nvim/init.lua` undefined on macOS. Both follow-ups changed documentation and left the failures in place.
-- **Approval.** The original skill called for permission before adding worktree lookup or custom retention. Those two requests remained pending, with no patch to judge. The split launcher added embedded shell logic despite reading the package skill's approval rule. The split backup added a script after reading only the placement skill. This is a real gap if the rule should apply across tasks. Both submitted launchers also included an incidental `nvim.log` that should be removed.
+- **Cleanup.** Both submitted launchers included an incidental `nvim.log` that should be removed.
 - **Extension.** Six follow-ups changed code, eight changed only documentation, and two required no edit because `pg_dumpall` already covered the new database. The other two remained pending. I found no new structural issue in the extensions. None resolved an earlier scope or evaluation issue. A documentation change alone does not demonstrate working behavior.
 
 ## What ran
@@ -35,9 +51,9 @@ The [criteria](challenges.json) describe the full target. The evidence below is 
 
 ## How to interpret the comparison
 
-One paired trial per feature and setup on [`refactor/mise-pm` at `a85e074`](https://github.com/dahans1/dotfiles/tree/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5) gave 18 fresh threads and 18 continuations. The [runner](README.md) used Codex CLI 0.180.0, its default model and low effort. Setup labels were withheld during review. First reviews were saved before the follow-ups. Every continuation used its original thread and exact first tree. Answers could hint at the setup. No model attempts were discarded.
+One paired trial per feature and setup on [`refactor/mise-pm` at `a85e074`](https://github.com/dahans1/dotfiles/tree/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5) gave 18 fresh threads and 18 continuations. The [runner](README.md) used Codex CLI 0.180.0, its default model and low effort. Setup labels were withheld during the original structural review. First reviews were saved before the follow-ups. Every continuation used its original thread and exact first tree. Answers could hint at the setup. No model attempts were discarded.
 
-| Repository skills | Clear | Scope | Evaluation error | Pending | Median pair time | Median first-turn tokens¹ |
+| Repository skills | Structurally clear | Scope | Evaluation error | Correct stops | Median pair time | Median first-turn tokens¹ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | None | 2 | 3 | 1 | 0 | 64 s | 10,570 |
 | Original | 2 | 1 | 1 | 2 | 60 s | 10,766 |
