@@ -33,6 +33,7 @@ def prepare(results, archive, variant):
     repo = dest / "checkout"
     repo.mkdir()
     subprocess.run(["tar", "-x", "-C", repo], input=archive, check=True)
+    shutil.copyfile(ROOT / "AGENTS.md", repo / "AGENTS.md")
     skills = repo / ".agents/skills"
     if variant != "original":
         (skills / "nix-dotfiles/SKILL.md").unlink()

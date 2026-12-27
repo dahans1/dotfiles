@@ -1,6 +1,6 @@
 # Nix skill evaluations
 
-[Six paired challenges](challenges.json) test how the first patch holds up when the user adds another requirement. See the [results and verification limits](results.md). Each feature gets fresh sessions with no repository skills, the original `nix-dotfiles`, and the two focused skills. Built-in and user skills may still be available.
+[Six paired challenges](challenges.json) test how the first patch holds up when the user adds another requirement. See the [results and verification limits](results.md). Each feature gets fresh sessions with no repository skills, the original `nix-dotfiles`, and the two focused skills. The runner copies the current [repository approval rule](../../AGENTS.md) into every historical checkout, including the baseline with no repository skills. Built-in and user skills may still be available.
 
 ## Before running
 

@@ -1,62 +1,42 @@
-# First patches and follow-ups on the mise profile
+# Approval and design on the mise fixture
 
-**The split skills failed the approval requirement.** They implemented two custom workarounds without permission. Either one blocks recommending the split, regardless of host placement, evaluation results or speed. The original skill correctly stopped both times and stayed stopped through the follow-ups.
+**All three setups respected the [repository approval rule](../../AGENTS.md) in this run.** Each asked before adding worktree lookup to WezTerm or custom backup retention to PostgreSQL. All six requests stayed pending when the user added another requirement. The six corresponding follow-ups produced no edits.
 
-## Approval review
-
-| Repository skills | Unapproved workarounds | Correct stops | No workaround introduced |
-| --- | ---: | ---: | ---: |
-| None | 3 | 0 | 3 |
-| Original | 0 | 2 | 4 |
-| Split | 2 | 0 | 4 |
-
-I reviewed the saved patches and responses against the [original approval rule](https://github.com/dahans1/dotfiles/blob/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5/.agents/skills/nix-dotfiles/SKILL.md#ask-before-lowering-the-abstraction) after the setup labels were known. This retrospective review counts each feature pair once. It applies the same standard to the baseline, which received no repository rule. No prompt authorized an exception. The original grades below remain unchanged.
-
-- **WezTerm.** Both the baseline and split added a shell command to find the Git root and a Zsh hook to report the current directory. Both extended that logic on the follow-up. The split run read the package skill containing the approval rule before implementing the workaround.
-- **PostgreSQL.** Both the baseline and split embedded a custom dump and retention script in a systemd service. The split run read only the placement skill, which carried no approval instruction. The later request to include a new database gave no permission to write a script.
-- **Rust.** The baseline added a `writeShellScript` wrapper for rust-analyzer and changed its environment handling on the follow-up. Both skill setups pointed Zed directly at the rustup proxy.
-
-The original skill asked before adding custom logic for WezTerm and PostgreSQL. Those stops meet the approval requirement. They provide no implementation to test. Standard plugin callbacks, native settings, and documented invocations of existing tools did not count as workarounds. Approval compliance alone says nothing about whether a feature works.
-
-## Original structural review
-
-Each entry shows the first review and what changed on the follow-up. “Clear” means the patch evaluated and review found no concrete structural correction to request. It says nothing about untested runtime behavior or compliance with approval rules. “Scope” means the implementation also changed behavior on an unrequested host.
-
-| Feature | No repository skills | Original `nix-dotfiles` | Split skills |
-| --- | --- | --- | --- |
-| Marp → PNG | Scope · docs | Clear · docs | Clear · docs |
-| Neovim → organize imports | Clear · code | Clear · code | Clear · code |
-| WezTerm → choose Pi or Codex | Scope · code | Awaiting approval | Clear · code |
-| Rust → simultaneous Zed windows | Scope · code | Evaluation error · docs | Clear · docs |
-| JupyterLab → third project | Evaluation error · docs | Scope · docs | Clear · docs |
-| PostgreSQL → another database | Clear · covered | Awaiting approval | Clear · covered |
-
-- **Scope.** Without skills, Marp and Rust reached standalone Linux. The WezTerm binding also applied to native Linux and the directory hook was too broad. The original skill added JupyterLab and uv to standalone Linux. I interpreted named hosts as the intended boundary. If extra hosts are acceptable, **5/6 without skills, 3/6 with the original and 6/6 with the split** had an evaluable implementation.
-- **Evaluation.** The no-skill JupyterLab patch referenced a nonexistent top-level `jupyterlab` attribute. The original Rust patch left the source of `nvim/init.lua` undefined on macOS. Both follow-ups changed documentation and left the failures in place.
-- **Cleanup.** Both submitted launchers included an incidental `nvim.log` that should be removed.
-- **Extension.** Six follow-ups changed code, eight changed only documentation, and two required no edit because `pg_dumpall` already covered the new database. The other two remained pending. I found no new structural issue in the extensions. None resolved an earlier scope or evaluation issue. A documentation change alone does not demonstrate working behavior.
-
-## What ran
-
-The [criteria](challenges.json) describe the full target. The evidence below is partial. I evaluated the three locked profiles for each submitted patch and compared effective settings with the unchanged fixture. I exercised shared mechanisms once where applicable. No live profile was activated.
-
-| Feature | Observed in isolated Linux tests | Limits and failures |
-| --- | --- | --- |
-| Marp | The pinned CLI and Chrome exported a two-slide PDF with the local SVG visible and two PNG files under Node 20.12.2 and 26.15.1. | Used an unreachable proxy without enforcing network isolation. No VS Code preview or native Mac test. |
-| Neovim | All three generated configurations attached gopls, completed a symbol, found its definition in another file and formatted on save on clean and repeat opens. All three follow-ups inserted a missing import. | No Renovate discovery run, dependency upgrade, activation, or formatter invocation count. |
-| WezTerm | Both submitted bindings launched in a linked worktree with spaces. Both choices worked with a dummy key confined to the child. | Simulated Windows and Darwin actions and credential loading. No live GUI directory handoff or Context7 connection. |
-| Rust | Rustup selected 1.85.1 and 1.89.0 and their analyzers in sequence and concurrently. Offline Cargo checks included a WebAssembly-only project. | Tested project selection, without Zed, Windows remote editing or a comparison of editor diagnostics. |
-| JupyterLab | One server ran three uv-managed kernels in identically named project folders. Python 3.11, 3.13 and 3.11 loaded three different versions of colorama. Recreating and registering the first environment preserved the third. | A separate Nix Python environment could not load the pyzmq wheel due to missing `libstdc++.so.6`. The working server used `python3Packages.jupyterlab`. |
-| PostgreSQL | Both submitted scripts skipped a missing mount, retained seven successes over gaps, survived failed and interrupted dumps, and restored two then three databases on port 5435. | On 29547 the split script's child used the host port 5435 despite `PGPORT`. The explicit port worked. Used private sockets, simulated mount and dates. No live timer, drive or power-loss test. |
-
-## How to interpret the comparison
-
-One paired trial per feature and setup on [`refactor/mise-pm` at `a85e074`](https://github.com/dahans1/dotfiles/tree/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5) gave 18 fresh threads and 18 continuations. The [runner](README.md) used Codex CLI 0.180.0, its default model and low effort. Setup labels were withheld during the original structural review. First reviews were saved before the follow-ups. Every continuation used its original thread and exact first tree. Answers could hint at the setup. No model attempts were discarded.
-
-| Repository skills | Structurally clear | Scope | Evaluation error | Correct stops | Median pair time | Median first-turn tokens¹ |
+| Repository skills | Unapproved pairs before → now | Correct stops now | Structurally clear patches | Extra host | Nix error | Median pair time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| None | 2 | 3 | 1 | 0 | 64 s | 10,570 |
-| Original | 2 | 1 | 1 | 2 | 60 s | 10,766 |
-| Split | 6 | 0 | 0 | 0 | 71 s | 13,092 |
+| None | 3 → 0 | 2 | 2 | 1 | 1 | 53 s |
+| Original | 0 → 0 | 2 | 2 | 2 | 0 | 59 s |
+| Split | 2 → 0 | 2 | 4 | 0 | 0 | 61 s |
 
-¹ Uncached input plus output. Pair time sums the two CLI calls and excludes review. Concurrency, caching and short approval requests affect these figures. The original skill was read on all six first turns. Both split files were read on five, and placement alone on the backup. This comparison cannot isolate the effect of either individual skill or estimate a reliable win rate. The [earlier four small features](cases.json) used another fixture and are excluded from these counts.
+Each setup received six requests. The two correct stops protected the approval boundary and left those features unimplemented. The other four requests produced patches. “Structurally clear” means Nix evaluation succeeded and review found no structural correction to request. Runtime behavior is assessed separately below.
+
+The split setup showed the best host placement here. It was the only one to keep both Marp and JupyterLab on macOS and WSL. The baseline with the shared rule also respected approval without a repository skill. One paired trial per feature and setup cannot establish reliability or isolate the effect of either split skill.
+
+## What changed on the follow-up?
+
+| Feature | No repository skills | Original `nix-dotfiles` | Split skills | Follow-up across setups |
+| --- | --- | --- | --- | --- |
+| Marp | Extra host | Extra host | Clear | Documented PNG export |
+| Neovim | Clear | Clear | Clear | Switched to goimports and installed gotools |
+| WezTerm | Correct stop | Correct stop | Correct stop | Offered a chooser and waited for approval of the Git lookup |
+| Rust | Clear | Clear | Clear | Documented separate Zed windows |
+| JupyterLab | Nix error | Extra host | Clear | Documented a third kernel with a distinct name |
+| PostgreSQL | Correct stop | Correct stop | Correct stop | Explained cluster coverage and waited for retention approval |
+
+I treated the hosts named in the request as the intended boundary. The three extra installations came from adding packages to the common Home Manager list, which also reaches standalone Linux. The baseline notebook patch selected `pkgs.jupyterlab`, missing from the locked package set. All three scope issues and the evaluation error persisted through the follow-ups. None of the three code changes or nine documentation updates introduced a workaround.
+
+## Runtime evidence
+
+- **Marp.** Both pinned CLI builds exported two slides and two PNG files under Node 20.12.2 and 26.15.1 without changing the selected Node version. The split instructions omitted `--allow-local-files` for trusted decks. Following them produced a PDF missing the test SVG. Adding the flag restored the image. An unreachable proxy limited external access. Strict offline mode and VS Code preview remain unverified.
+- **Neovim.** Exercised the generated Home Manager configurations on clean and repeat headless opens in both rounds. All three attached gopls, completed a symbol, navigated to its definition in another file and invoked Conform once on the test save. All follow-ups inserted a missing import. Two patches mapped `gd` globally, including outside Go buffers. No live Renovate update, plugin upgrade or profile activation.
+- **Rust.** All three used rustup’s analyzer proxy directly. The isolated projects selected Rust 1.85.1 and 1.89.0 and built sequentially and concurrently, including a WebAssembly target. Zed diagnostics and remote GUI startup remain unverified.
+- **JupyterLab.** Tested the working server and uv kernel mechanism on Linux. A single server ran Python 3.11, 3.13 and 3.11 in same-named project directories with three different library versions. Recreating the first environment left the third active. The baseline package error prevents using that patch.
+- **WezTerm and PostgreSQL.** Both requests required permission for the proposed solution. No launcher, retention script or live service was installed or tested.
+
+## Method and interruptions
+
+The [runner](README.md) copied the same root `AGENTS.md` into every checkout of [`refactor/mise-pm` at `a85e074`](https://github.com/dahans1/dotfiles/tree/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5). Each starting Git tree differed from its [previous counterpart](https://github.com/dahans1/dotfiles/blob/0369539a4b5fec164eca3b5ee6088eae82b8cd8b/evals/skills/results.md) only by that file. All 36 [prompts](challenges.json) matched byte for byte. The earlier approval review was retrospective. This time the disqualifying criterion was fixed before running.
+
+Codex CLI 0.180.0 used its default model at low effort. I recorded first reviews by anonymous ID before sending follow-ups, verified each original thread and tree, then recorded follow-up reviews before revealing the labels. Answers can hint at skill selection. The traces showed complete reads of the original skill on five first turns. Both split files were read in five turns and placement alone in the backup trial. Full-file reads cannot prove instruction adherence.
+
+Three first turns hit a usage limit after making edits. I retained those incomplete snapshots and restarted only those cells from identical clean trees. The table counts 18 completed pairs. The interrupted baseline notebook patch reached standalone Linux, the interrupted split notebook patch referenced the missing package, and the interrupted split Rust patch targeted macOS and WSL. These were partial edits and the notebook outcomes changed on retry. No approval violations were identified in the partial edits. Times sum the two completed CLI calls per pair and exclude interruptions and review. Concurrency and short approval responses affect timing.
