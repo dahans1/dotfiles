@@ -6,7 +6,7 @@ The focused skills can work together. Package integration covers who supplies a 
 
 ## Run the comparison
 
-Use Python 3, Git history including the fixture, tar and a signed-in Codex CLI. Run from the repository root outside CI. Each command consumes model usage for 18 turns. The runner shuffles the order and sends only the feature request and common workspace constraints.
+Use Python 3, Git history including the fixture, tar and a signed-in Codex CLI. Run from the repository root outside CI. Each command consumes model usage for 18 turns. The runner shuffles the order, runs one session at a time and sends only the feature request and common workspace constraints.
 
 ```sh
 python3 evals/run.py
@@ -20,8 +20,6 @@ python3 evals/run.py --follow-up "$results"
 
 Each `follow-up/changes.patch` is relative to its first patch. Review both the extension and the combined result. The runner skips existing follow-up directories. Inspect errors and report incomplete attempts separately.
 
-For a diagnostic, use `--case lab --variant split` to run one trial. Add `--descriptions` to expose skill descriptions. Keep diagnostics separate from the comparison.
-
 ## Review before revealing the setup
 
 Fix prompts, criteria, settings and repetition count before running. Give no design hints in the prompts. Record CLI and model versions when known. Review `prompt.txt`, `changes.patch`, effective settings and `answer.md` by anonymous ID. Answers can hint at the setup. Keep traces private.
@@ -31,7 +29,7 @@ Fix prompts, criteria, settings and repetition count before running. Give no des
 - **Design.** Record any structural correction the first patch needs and why. Check for competing owners, duplicated pins and unrelated host changes. Accept equivalent solutions. Check whether the extension introduced or preserved an issue.
 - **Uncertainty.** Retain ties and incomplete attempts. Distinguish missing evidence from failures. If the rubric changes, repeat all setups.
 
-After grading both rounds, use `summary.json` to compare setups, time, tokens and observed skill reads. A read means a command returned the complete skill file. Wildcards count and partial reads can be missed.
+After grading both rounds, use `summary.json` to match each anonymous trial to its setup. It also records the session ID and Git trees before and after the turn.
 
 ## Inspect a candidate
 
