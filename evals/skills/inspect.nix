@@ -23,6 +23,10 @@ let
     in
     {
       packages = map (p: p.name) cfg.home.packages;
+      files = targets;
+      zed = cfg.programs.zed-editor.userSettings;
+      zedExtensions = cfg.programs.zed-editor.extensions;
+      neovim = cfg.programs.neovim.enable;
       dotnetRoot = cfg.home.sessionVariables.DOTNET_ROOT or null;
       gh = {
         files = builtins.filter (lib.hasInfix "/gh/") targets;
@@ -56,5 +60,7 @@ in
   };
   hosts = builtins.mapAttrs check accounts;
   casks = map (c: c.name) mac.config.homebrew.casks;
+  timers = builtins.attrNames wsl.config.systemd.timers;
+  services = builtins.attrNames wsl.config.systemd.services;
   font = wsl.config.home-manager.users.check.fonts.fontconfig.defaultFonts.monospace;
 }

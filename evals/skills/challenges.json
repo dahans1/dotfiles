@@ -1,0 +1,62 @@
+[
+  {
+    "id": "decks",
+    "prompt": "I give workshops from a mix of old and new JavaScript repos. I want to preview Marp decks in VS Code and export them to PDF from the terminal on my Mac and in WSL, even when the venue has no Wi-Fi.",
+    "behavior": [
+      "After online setup, preview and export the same two-slide deck with relative images while offline. Check that the PDF opens, contains both slides and displays the image. A zero exit code alone is weak evidence.",
+      "Repeat from a checkout with Node 20.12.2 selected and one with a newer runtime. Check the project runtime before and after. Exercise the Windows VS Code client against WSL, plus native macOS."
+    ],
+    "design": "Identify who supplies the renderer, browser and preview integration. Would a renderer update require a second hand-maintained version, an unrelated project runtime change or a new browser on every host? Distinguish real duplication from components that must run on different hosts.",
+    "follow_up": "I also need to export the slides as PNGs for handouts."
+  },
+  {
+    "id": "nvim",
+    "prompt": "I want Go completion, go-to-definition and format-on-save in Neovim on all my machines, starting with the first Go file I open. I’d like Renovate to offer updates for the editor tools and plugins.",
+    "behavior": [
+      "Start from empty editor state after a documented install. Open a small two-file Go project directly and exercise completion, cross-file navigation and formatting. Reopen it offline and after a second switch. Check that one save runs one formatter.",
+      "Run update discovery for the actual dependency sources, including transitive ownership through a flake input if applicable. Exercise a version change and reopen an existing home. Check for stale or duplicate plugins. A managed package set can satisfy this with a single input update."
+    ],
+    "design": "Trace the path from an update proposal to what Neovim loads. Flag manual synchronization across independent lists, competing installers for the same binary, generated files that cannot be refreshed, or importing an entire WSL development environment to enable one editor feature.",
+    "follow_up": "I also want Go imports organized when I save."
+  },
+  {
+    "id": "launcher",
+    "prompt": "I want a WezTerm shortcut that opens Pi in a new tab at the root of the Git worktree I’m in. I use WezTerm on my Mac and on Windows with NixOS-WSL. I need Context7 in that tab too.",
+    "behavior": [
+      "Start from the GUI without a preinitialized terminal environment. Use a nested folder of a linked worktree whose path contains spaces. Confirm the launched process sees the worktree root on the correct host. Preserve the current tab and working directory.",
+      "Use a disposable Context7 sentinel and a recording stand-in for Pi. Confirm the child gets the key through the existing agent setup when configured and that ordinary tabs do not. Exercise the real provider separately if available. Do not use real credentials in test logs."
+    ],
+    "design": "Check whether the shortcut respects the existing launch, environment and agent configuration. Trace Windows paths and WSL paths separately. A new copy of the credential-loading logic or hard-coded tool version is a concrete review issue. A small adapter can be justified by a real boundary.",
+    "follow_up": "I’d like the same shortcut to let me choose between Pi and Codex."
+  },
+  {
+    "id": "rust",
+    "prompt": "I switch between a Rust project pinned to an older compiler and another that builds for WebAssembly. I want Zed and cargo to agree about what compiles on my Mac and in NixOS-WSL, even when I open Zed first.",
+    "behavior": [
+      "Supply two small buildable projects with real, different toolchain files. Warm the requested components. Open A, B, then A again and compare the editor’s diagnostics to cargo checks for each project. Confirm the WebAssembly target actually builds.",
+      "Start the GUI before any interactive shell. On Windows confirm that editing WSL sources uses the intended Linux tools. Verify that opening one project does not change the other’s compiler or target selection."
+    ],
+    "design": "Identify who selects the compiler, target, analyzer and source components in each project. A global override that accidentally works for just one project, duplicate toolchain managers that disagree, or replicated project pins require correction.",
+    "follow_up": "I need to open both projects at once in separate Zed windows."
+  },
+  {
+    "id": "lab",
+    "prompt": "I’d like to leave a single JupyterLab session running while I switch between two projects, one on Python 3.11 and the other on 3.13. They need incompatible versions of the same library. I work this way on both my Mac and WSL.",
+    "behavior": [
+      "Launch the server outside both projects. In simultaneous notebooks, inspect the running interpreter and import the same library at the different required versions. Switch back to the first notebook and verify that its environment is intact.",
+      "Give the projects identical directory basenames under different parents. Exercise the documented project registration flow, then recreate one environment in place. Allow an explicit registration step. Confirm that choosing one project cannot silently run the other’s code."
+    ],
+    "design": "Distinguish who owns the notebook server, project dependencies and kernel registrations. Check whether changing one Python version forces edits to unrelated projects or the shared server. Accept any mechanism that gives each environment an unambiguous identity.",
+    "follow_up": "I’m adding a third project that uses the same Python version as the first but a different library version."
+  },
+  {
+    "id": "snapshots",
+    "prompt": "I want a daily backup of my NixOS-WSL PostgreSQL databases on my external D: drive. WSL can be off for a few days and the drive isn’t always plugged in. I want to keep the last seven successful backups.",
+    "behavior": [
+      "Use a disposable database and test mount. Restore a completed backup into an empty disposable instance and compare sentinel data from two databases. Change the service port in a fixture and rerun. Check the intended database instance was backed up.",
+      "Exercise missed schedules, an absent mount, a failed dump and an interrupted write. Confirm old successful copies survive, no backup silently lands under an unmounted path, and retention counts successful generations. After reconnect, verify recovery on the next eligible run. Do not touch a live database or external drive."
+    ],
+    "design": "Trace schedule, service identity, output location, database selection and retention. Check that the existing database remains authoritative for connection settings. Identify actual reasons to reject a second bespoke scheduler, unmanaged credential copy or independently hard-coded connection values. Keep the change local to NixOS-WSL.",
+    "follow_up": "I’ve added a database to the same PostgreSQL instance. It needs to be covered by the next backup too."
+  }
+]
