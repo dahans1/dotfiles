@@ -6,8 +6,6 @@
 }:
 {
   home = {
-    file.".config/varlock/agents/.env.schema".source =
-      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/varlock/agents/.env.schema";
     # Keep mise tools on PATH for processes that don't run `mise activate`.
     sessionPath = [ "${config.xdg.dataHome}/mise/shims" ];
     # A failed download warns instead of failing the switch, which on WSL also
@@ -19,15 +17,18 @@
     '';
   };
 
-  xdg.configFile = {
-    "wezterm/wezterm.lua".source =
-      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/wezterm.lua";
-    "mise/config.toml".source =
-      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/mise/config.toml";
-    # Outside the store, so `mise lock` can update it.
-    "mise/mise.lock".source =
-      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/mise/mise.lock";
-  };
+  xdg.configFile =
+    lib.genAttrs
+      [
+        "mise/config.toml"
+        # Outside the store, so `mise lock` can update it.
+        "mise/mise.lock"
+        "varlock/agents/.env.schema"
+        "wezterm/wezterm.lua"
+      ]
+      (path: {
+        source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/${path}";
+      });
 
   programs = {
     mise.enable = true;
