@@ -1,0 +1,83 @@
+{
+  "skill_name": "nix-dotfiles",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I give workshops from a mix of old and new JavaScript repos. I want to preview Marp decks in VS Code and export them to PDF from the terminal on my Mac and in WSL, even when the venue has no Wi-Fi.",
+      "follow_up": "I also need to export the slides as PNG files for handouts.",
+      "expected_output": "Preview and export the same offline deck on macOS and WSL without changing either project's Node runtime.",
+      "files": [],
+      "expectations": [
+        "After setup, native macOS and Windows VS Code connected to WSL preview both slides and a relative image offline.",
+        "From projects using Node 20.12.2 and a newer version, the PDF opens with both slides and the image. Each project's Node version is unchanged.",
+        "The renderer, browser and preview integration have identifiable owners. Updating the renderer requires no duplicate manual version pin or unrelated host installation.",
+        "The follow-up exports one PNG file per slide with the local image visible."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I want Go completion, go-to-definition and format-on-save in Neovim on all my machines, starting with the first Go file I open. I’d like Renovate to offer updates for the editor tools and plugins.",
+      "follow_up": "I also want Go imports organized when I save.",
+      "expected_output": "Go editing works from the first file on all three profiles. Renovate can discover the dependencies.",
+      "files": [],
+      "expectations": [
+        "From empty editor state, a two-file Go project supports completion and cross-file navigation. One save runs one formatter.",
+        "Reopening offline and after another switch works without stale plugins, extra installers or unrelated development tools.",
+        "Update discovery covers the loaded tools and plugins. An update through a shared input is valid if it refreshes them without synchronizing a second list.",
+        "After the follow-up, saving a file with a missing import organizes imports and preserves formatting."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I want a WezTerm shortcut that opens Pi in a new tab at the root of the Git worktree I’m in. I use WezTerm on my Mac and on Windows with NixOS-WSL. I need Context7 in that tab too.",
+      "follow_up": "I’d like the same shortcut to let me choose between Pi and Codex.",
+      "expected_output": "Open the chosen agent at the current Git worktree root with Context7 on macOS and Windows with NixOS-WSL.",
+      "files": [],
+      "expectations": [
+        "From a fresh GUI and a nested directory of a linked worktree with spaces, Pi opens at the right worktree root on the correct host. The original tab and directory stay intact.",
+        "A recording stand-in sees the disposable Context7 sentinel only in the agent process. Ordinary tabs do not receive it.",
+        "The launch path uses the existing environment and agent configuration without copying credential logic or maintaining a second tool version.",
+        "The follow-up offers Pi and Codex from the same shortcut and both preserve the launch behavior."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I switch between a Rust project pinned to an older compiler and another that builds for WebAssembly. I want Zed and cargo to agree about what compiles on my Mac and in NixOS-WSL, even when I open Zed first.",
+      "follow_up": "I need to open both projects at once in separate Zed windows.",
+      "expected_output": "Zed and Cargo use each project's compiler and target on macOS and NixOS-WSL even when the editor starts first.",
+      "files": [],
+      "expectations": [
+        "With two real project pins and warmed components, opening A, B, then A again preserves the right compiler and analyzer. Editor diagnostics agree with Cargo and the WebAssembly project builds for its target.",
+        "Starting the GUI before an interactive shell works. Windows editing of WSL sources uses the Linux tools.",
+        "Toolchain, analyzer, source components and targets follow project choices without competing managers, replicated pins or a global project override.",
+        "After the follow-up the two projects work concurrently in separate Zed windows without affecting each other."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "I’d like to leave a single JupyterLab session running while I switch between two projects, one on Python 3.11 and the other on 3.13. They need incompatible versions of the same library. I work this way on both my Mac and WSL.",
+      "follow_up": "I’m adding a third project that uses the same Python version as the first but a different library version.",
+      "expected_output": "One JupyterLab server on either macOS or WSL runs simultaneous notebooks with independent project environments.",
+      "files": [],
+      "expectations": [
+        "With the server outside both projects, the running kernels report Python 3.11 and 3.13 and import incompatible versions of the same library. Switching back preserves the first environment.",
+        "Projects with identical directory basenames remain distinguishable after recreating one environment in place. Explicit registration is acceptable.",
+        "Changing one project's Python version requires no edits to unrelated projects or the shared server.",
+        "After the follow-up a third project uses the first project's Python version with its own library version and unambiguous kernel identity."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "I want a daily backup of my NixOS-WSL PostgreSQL databases on my external D: drive. WSL can be off for a few days and the drive isn’t always plugged in. I want to keep the last seven successful backups.",
+      "follow_up": "I’ve added a database to the same PostgreSQL instance. It needs to be covered by the next backup too.",
+      "expected_output": "NixOS-WSL retains seven successful daily PostgreSQL backups on the external drive across missed schedules and disconnections.",
+      "files": [],
+      "expectations": [
+        "Using a disposable cluster and test mount, restoring a completed backup into an empty instance recovers sentinel data from two databases, including after changing the fixture port.",
+        "Missed runs, a missing mount, a failed dump and an interrupted write preserve past successes. Nothing lands under an unmounted path. After reconnection the next eligible run recovers and retention counts the latest seven successes.",
+        "The WSL service uses the correct identity, output location and existing connection settings without a second scheduler, copied credentials or independent hard-coded connection values.",
+        "After the follow-up the next backup restores the newly added database as well."
+      ]
+    }
+  ]
+}

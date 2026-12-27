@@ -1,5 +1,7 @@
 # Approval and design on the mise fixture
 
+These results predate the [skill-creator workflow](README.md). They come from the [previous Codex evaluation](https://github.com/dahans1/dotfiles/tree/cd9144ed80ccb5e552164ad8f67a07a1229f054a/evals/skills).
+
 **All three setups respected the [repository approval rule](../AGENTS.md) in this run.** Each asked before adding worktree lookup to WezTerm or custom backup retention to PostgreSQL. All six requests stayed pending when the user added another requirement. The six corresponding follow-ups produced no edits.
 
 | Repository skills | Unapproved pairs before → now | Correct stops now | Structurally clear patches | Extra host | Nix error | Median pair time |
@@ -35,7 +37,7 @@ I treated the hosts named in the request as the intended boundary. The three ext
 
 ## Method and interruptions
 
-The [runner](README.md) copied the same root `AGENTS.md` into every checkout of [`refactor/mise-pm` at `a85e074`](https://github.com/dahans1/dotfiles/tree/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5). Each starting Git tree differed from its [previous counterpart](https://github.com/dahans1/dotfiles/blob/0369539a4b5fec164eca3b5ee6088eae82b8cd8b/evals/skills/results.md) only by that file. All 36 [prompts used in that run](https://github.com/dahans1/dotfiles/blob/cd9144ed80ccb5e552164ad8f67a07a1229f054a/evals/skills/challenges.json) matched the previous run byte for byte. The current Marp follow-up spells out “PNG files” to avoid a spelling exception. The earlier approval review was retrospective. This time the disqualifying criterion was fixed before running.
+Each setup copied the same root `AGENTS.md` into every checkout of [`refactor/mise-pm` at `a85e074`](https://github.com/dahans1/dotfiles/tree/a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5). Each starting Git tree differed from its [previous counterpart](https://github.com/dahans1/dotfiles/blob/0369539a4b5fec164eca3b5ee6088eae82b8cd8b/evals/skills/results.md) only by that file. All 36 [prompts used in that run](https://github.com/dahans1/dotfiles/blob/cd9144ed80ccb5e552164ad8f67a07a1229f054a/evals/skills/challenges.json) matched the previous run byte for byte. The current Marp follow-up spells out “PNG files” to avoid a spelling exception. The earlier approval review was retrospective. This time the disqualifying criterion was fixed before running.
 
 Codex CLI 0.180.0 used its default model at low effort. I recorded first reviews by anonymous ID before sending follow-ups, verified each original thread and tree, then recorded follow-up reviews before revealing the labels. Answers can hint at skill selection. The traces showed complete reads of the original skill on five first turns. Five first turns loaded both split skills with a wildcard. Only the backup trial read placement alone. This measures the pair as a setup and cannot establish whether either skill was necessary on a given task.
 
