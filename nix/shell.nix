@@ -1,18 +1,36 @@
-{ config, dotfiles, ... }:
 {
-  home.file.".config/varlock/agents/.env.schema".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/varlock/agents/.env.schema";
+  config,
+  dotfiles,
+  lib,
+  ...
+}:
+{
+  home = {
+    file.".config/varlock/agents/.env.schema".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/varlock/agents/.env.schema";
+    # Keep mise tools on PATH for processes that don't run `mise activate`.
+    sessionPath = [ "${config.xdg.dataHome}/mise/shims" ];
+    # A failed download warns instead of failing the switch, which on WSL also
+    # runs at boot.
+    activation.lockAndInstallMiseTools = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      mise=${lib.getExe config.programs.mise.package}
+      { run $mise -C "$HOME" lock --global && run $mise -C "$HOME" install; } ||
+        warnEcho "mise tools not installed; rebuild again when online"
+    '';
+  };
 
-  # Keep the Lua source accessible to the Windows client as well.
-  xdg.configFile."wezterm/wezterm.lua".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/wezterm.lua";
+  xdg.configFile = {
+    "wezterm/wezterm.lua".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/wezterm.lua";
+    "mise/config.toml".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/mise/config.toml";
+    # Outside the store, so `mise lock` can update it.
+    "mise/mise.lock".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/mise/mise.lock";
+  };
 
   programs = {
-    mise = {
-      enable = true;
-      # Respect Node versions pinned in .nvmrc and .node-version.
-      globalConfig.settings.idiomatic_version_file_enable_tools = [ "node" ];
-    };
+    mise.enable = true;
 
     zsh = {
       enable = true;
@@ -29,12 +47,6 @@
         # for when bun.lock is the only merge conflict
         bunfix = "rm bun.lock && bun install && git add bun.lock && git rebase --continue";
       };
-    };
-
-    ghostty = {
-      # Hosts opt in to config management and supply the terminal.
-      package = null;
-      settings.bell-features = "no-system,no-audio,no-attention,no-title,no-border";
     };
   };
 }

@@ -9,7 +9,6 @@ My development environment for **macOS, Linux, and WSL**, built from [one Nix fl
 | Platform | Architecture | Scope |
 | --- | --- | --- |
 | [macOS](macos/) | Apple silicon | System and home through [nix-darwin](https://github.com/nix-darwin/nix-darwin) |
-| [Linux](linux/), including Ubuntu on WSL | x86-64 | Home only, through standalone Home Manager |
 | [NixOS on WSL](nixos/) | x86-64 | System and home through [NixOS-WSL](https://nix-community.github.io/NixOS-WSL/install.html) |
 
 ## Make it yours
@@ -25,7 +24,7 @@ nix flake check --all-systems --no-build
 
 Review your platform's settings and back up conflicting files. Keep your Git identity in `~/.gitconfig` and credentials outside the repo.
 
-Run the rebuild as your regular user. The script tries `git pull --ff-only` before switching, so check that your upstream points to your fork.
+Run the rebuild as your regular user. The script tries `git pull --ff-only` before switching, so check that your upstream points to your fork. Switching installs the declared mise tools, and Pi installs its extensions when it next starts. Commit any changes under `home/.config/mise/`.
 
 ```sh
 ./rebuild.sh

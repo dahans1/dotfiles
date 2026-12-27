@@ -1,0 +1,3 @@
+{
+  "ignore": ["home/.config/mise/locks/**"]
+}
