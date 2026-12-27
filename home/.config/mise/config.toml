@@ -1,5 +1,3 @@
-# This lives here, not in Nix, so Renovate can read it.
-
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
 locked = true

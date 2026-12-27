@@ -22,7 +22,6 @@ in
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
         provider = {
           pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
-          # Send only Pi's system prompt, without Claude Code's in front.
           systemPromptPreset = false;
         };
       };
@@ -46,7 +45,6 @@ in
         packages = lib.mapAttrsToList (
           name: version: "npm:${name}@${version}"
         ) (lib.importJSON ./pi/package.json).dependencies;
-        # mise installs pstack. Its npm package doesn't tell Pi what to load.
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
       };
