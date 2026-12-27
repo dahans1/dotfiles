@@ -14,6 +14,20 @@
         "context7-mcp"
       ],
       "skillsPath": "skills"
+    },
+    "anthropics/skills": {
+      "requestedRef": "main",
+      "resolvedRef": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "resolvedAt": "2026-12-26T16:23:42.081Z",
+      "skills": {
+        "skill-creator": {
+          "integrity": "sha256-d3f99a0544bca333074f0e74289d3c44c049f49257fbcda36355c85bb314e268"
+        }
+      },
+      "skillSelection": [
+        "skill-creator"
+      ],
+      "skillsPath": "skills"
     }
   }
 }
