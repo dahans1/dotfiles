@@ -74,8 +74,7 @@
           # Compare staged code with unchanged files too.
           pass_filenames = false;
           args = [
-            "--min-tokens=30"
-            "--ignore=**/package-lock.json,**/*.lock,**/mise/locks/**"
+            "--config=checks/jscpd.json"
             "--exit-code=1"
             "."
           ];
