@@ -28,13 +28,6 @@
         "digest"
       ],
       "groupName": "github actions"
-    },
-    {
-      "description": "mise writes these from config.toml",
-      "matchFileNames": [
-        "home/.config/mise/locks/**"
-      ],
-      "enabled": false
     }
   ]
 }
