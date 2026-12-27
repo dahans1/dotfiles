@@ -24,7 +24,7 @@ nix flake check --all-systems --no-build
 
 Review your platform's settings and back up conflicting files. Keep your Git identity in `~/.gitconfig` and credentials outside the repo.
 
-Run the rebuild as your regular user. The script tries `git pull --ff-only` before switching, so check that your upstream points to your fork.
+Run the rebuild as your regular user. The script tries `git pull --ff-only` before switching, so check that your upstream points to your fork. Switching installs the declared mise tools, and Pi installs its extensions when it next starts. Commit any changes under `home/.config/mise/`.
 
 ```sh
 ./rebuild.sh

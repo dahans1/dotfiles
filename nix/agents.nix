@@ -6,28 +6,29 @@
   ...
 }:
 let
-  nodejs = pkgs.nodejs_26;
-  cli = pkgs.callPackage ./cli { inherit nodejs; };
-  piModules = ".pi/agent/dotfiles";
-  piDir = "${config.home.homeDirectory}/${piModules}";
+  pstack = "${config.xdg.dataHome}/mise/installs/npm-open-pstack/global/node_modules/open-pstack/plugin";
 in
 {
-  # The npm lock pins the agent helpers and Vite+ to one Node runtime.
   home = {
+    # Node runs the npm tools from mise and installs Pi's extensions.
     packages = [
       # keep-sorted start
-      cli
-      nodejs
+      pkgs.nodejs_26
       pkgsUnstable.opencode
       # keep-sorted end
     ];
-    # Give Pi stable paths even as the locked npm package versions change.
     file = {
-      "${piModules}".source = "${cli}/lib/node_modules";
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
-        provider.pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+        provider = {
+          pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+          systemPromptPreset = false;
+        };
       };
+      # pstack adds this whole file to every system prompt, so keep notes about it here.
+      # Its `pi models:` line is needed because pstack has no model table for claude-bridge
+      # and would fall back to anthropic.
+      ".pi/agent/pstack-models.md".source = ../home/.pi/agent/pstack-models.md;
     };
   };
 
@@ -41,13 +42,11 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        packages = [
-          "${piDir}/pi-lens"
-          "${piDir}/@christophesamueldhp/pistatusline"
-          "${piDir}/pi-claude-bridge"
-          "${piDir}/@ldelossa/pi-ide"
-          "${piDir}/@saifymatteo/pi-x-ide"
-        ];
+        packages = lib.mapAttrsToList (
+          name: version: "npm:${name}@${version}"
+        ) (lib.importJSON ./pi/package.json).dependencies;
+        extensions = [ "${pstack}/pi/index.ts" ];
+        skills = [ "${pstack}/skills" ];
       };
     };
 

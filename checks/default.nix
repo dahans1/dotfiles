@@ -75,7 +75,7 @@
           pass_filenames = false;
           args = [
             "--min-tokens=30"
-            "--ignore=**/package-lock.json,**/*.lock"
+            "--ignore=**/package-lock.json,**/*.lock,**/mise/locks/**"
             "--exit-code=1"
             "."
           ];
