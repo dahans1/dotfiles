@@ -8,7 +8,7 @@ Check that `rulesync` and [Varlock](https://varlock.dev/) are on your path. The 
 
 Rulesync shares Context7 and [Anthropic's skill creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) across repositories. Codex also ships a skill named `skill-creator`. To select Anthropic's version explicitly, reference `~/.agents/skills/skill-creator/SKILL.md`.
 
-The [Nix skills](../.agents/skills/) belong to this repository. Their [evaluation suite](../evals/skills/) runs separately from Rulesync and CI.
+The [Nix skills](../.agents/skills/) belong to this repository. Their [evaluation suite](../evals/) runs separately from Rulesync and CI.
 
 ## Set up Context7
 

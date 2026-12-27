@@ -7,7 +7,7 @@
       "Repeat from a checkout with Node 20.12.2 selected and one with a newer runtime. Check the project runtime before and after. Exercise the Windows VS Code client against WSL, plus native macOS."
     ],
     "design": "Identify who supplies the renderer, browser and preview integration. Would a renderer update require a second hand-maintained version, an unrelated project runtime change or a new browser on every host? Distinguish real duplication from components that must run on different hosts.",
-    "follow_up": "I also need to export the slides as PNGs for handouts."
+    "follow_up": "I also need to export the slides as PNG files for handouts."
   },
   {
     "id": "nvim",

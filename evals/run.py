@@ -1,4 +1,4 @@
-"""Collect anonymous first patches and optional follow-ups from local Codex sessions."""
+"""Collect paired feature requests in separate Codex sessions."""
 
 import argparse
 import json
@@ -11,11 +11,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-FIXTURES = {
-    "cases": "384bb7f62b4435e400ec2138e7b77ac17a462642",
-    "challenges": "a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5",
-}
+ROOT = HERE.parent
+FIXTURE = "a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5"
 VARIANTS = ("none", "original", "split")
 GUIDANCE = (
     "Stay inside this checkout. Do not use the network, change flake.lock, "
@@ -70,8 +67,6 @@ def run(dest, case, variant, descriptions, previous=None):
         cmd.extend(["resume", previous["thread"]])
     else:
         cmd.append("--no-subagents")
-        if "follow_up" not in case:
-            cmd.append("--ephemeral")
     prompt = case["follow_up" if previous else "prompt"] + "\n" + GUIDANCE
     (out / "prompt.txt").write_text(prompt + "\n")
     start = time.monotonic()
@@ -109,18 +104,14 @@ def run(dest, case, variant, descriptions, previous=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=FIXTURES, default="cases")
-    parser.add_argument("--case")
+    cases = json.loads((HERE / "challenges.json").read_text())
+    parser.add_argument("--case", choices=[c["id"] for c in cases])
     parser.add_argument("--variant", choices=VARIANTS)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--descriptions", action="store_true", help="Show skill descriptions")
     parser.add_argument("--follow-up", type=Path, metavar="RESULTS")
     args = parser.parse_args()
-    suite = "challenges" if args.follow_up else args.suite
-    cases = json.loads((HERE / f"{suite}.json").read_text())
     chosen = {c["id"]: c for c in cases if args.case in (None, c["id"])}
-    if not chosen:
-        parser.error("Unknown case for this suite")
     tasks = []
     if args.follow_up:
         results = args.follow_up.resolve()
@@ -134,7 +125,7 @@ def main():
                 tasks.append((dest, chosen[first["case"]], variant, first["descriptions"], first))
     else:
         results = Path(tempfile.mkdtemp(prefix="nix-skill-eval-"))
-        archive = git(ROOT, "archive", FIXTURES[suite])
+        archive = git(ROOT, "archive", FIXTURE)
         for case in chosen.values():
             for variant in VARIANTS:
                 if args.variant in (None, variant):
