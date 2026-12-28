@@ -34,7 +34,7 @@ Run the rebuild as your regular user. The script tries `git pull --ff-only` befo
 
 ## Monospace font
 
-[home/.config/wezterm/font.json](home/.config/wezterm/font.json) holds the font. `family` is the font name. `package` is an attribute name in `pkgs.nerd-fonts`. Change both together, then rebuild. The build does not check that the package contains the family.
+[home/.config/font.json](home/.config/font.json) holds the font. `family` is the font name. `package` is an attribute name in `pkgs.nerd-fonts`. Change both together, then rebuild. The build does not check that the package contains the family.
 
 Home Manager installs the package and sets the family for Fontconfig, Ghostty, and Zed. WezTerm reads the file itself. For a font you install yourself, omit `package`.
 
@@ -54,4 +54,4 @@ Install WezTerm on Windows. From NixOS, point Windows WezTerm at the shared [Lua
 setx.exe WEZTERM_CONFIG_FILE "$(wslpath -w "$HOME/.dotfiles/home/.config/wezterm/wezterm.lua")"
 ```
 
-WezTerm reads the font name from the `font.json` file next to its configuration. Reopen WezTerm after changing the font. It starts a shell in the `NixOS` distribution.
+WezTerm reads the font name from [`home/.config/font.json`](home/.config/font.json), one folder above its configuration. Reopen WezTerm after changing the font. It starts a shell in the `NixOS` distribution.
