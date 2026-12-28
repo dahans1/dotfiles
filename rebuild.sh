@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-wsl_distro=''
+dotfiles="$HOME/.dotfiles"
+checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ ! "$checkout" -ef "$dotfiles" ]]; then
+  echo "Run ./bootstrap.sh first. ~/.dotfiles does not point to this checkout." >&2
+  exit 1
+fi
+
+# Auto-pull baseline updates for each build.
+git -C "$dotfiles" pull --ff-only 2>/dev/null || echo "skip pull (dirty, offline, or no upstream)"
+
 case "$(uname -s)" in
 Darwin)
-  rebuild=(sudo darwin-rebuild switch --impure --flake "$HOME/.dotfiles#mac")
+  sudo darwin-rebuild switch --impure --flake "$dotfiles#mac" "$@"
   ;;
 Linux)
-  wsl_distro=${WSL_DISTRO_NAME:-}
-  if [[ -e /etc/NIXOS && -n "$wsl_distro" ]]; then
-    rebuild=(sudo nixos-rebuild switch --impure --flake "$HOME/.dotfiles#wsl")
+  if [[ -e /etc/NIXOS && -n "${WSL_DISTRO_NAME:-}" ]]; then
+    sudo nixos-rebuild switch --impure --flake "$dotfiles#wsl" "$@"
+    # Arguments such as --dry-run belong to the switch. Leave Windows alone.
+    if [[ $# -eq 0 ]]; then
+      nix run "$dotfiles#windows"
+    fi
   else
-    rebuild=(nix run "$HOME/.dotfiles#home-manager" -- switch --impure --flake "$HOME/.dotfiles#linux")
+    nix run "$dotfiles#home-manager" -- switch --impure --flake "$dotfiles#linux" "$@"
   fi
   ;;
 *)
@@ -19,33 +31,3 @@ Linux)
   exit 1
   ;;
 esac
-
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-# A checkout already at ~/.dotfiles needs no link.
-if [[ ! "$DIR" -ef "$HOME/.dotfiles" ]]; then
-  if [[ -e "$HOME/.dotfiles" && ! -L "$HOME/.dotfiles" ]]; then
-    echo "A different checkout already exists at ~/.dotfiles" >&2
-    exit 1
-  fi
-  ln -sfn "$DIR" "$HOME/.dotfiles"
-fi
-
-# Auto-pull baseline updates for each build.
-git -C "$DIR" pull --ff-only 2>/dev/null || echo "skip pull (dirty, offline, or no upstream)"
-
-"${rebuild[@]}" "$@"
-
-packages="${XDG_CONFIG_HOME:-$HOME/.config}/windows/winget.json"
-if [[ -n "$wsl_distro" && -f "$packages" ]]; then
-  # A dry run leaves the previous generation's manifest in place.
-  for arg in "$@"; do
-    case "$arg" in
-    -n | --dry-run | -h | --help | --version) exit 0 ;;
-    esac
-  done
-
-  # Resolve Home Manager's symlink before handing the file to Windows.
-  manifest=$(wslpath -w "$(realpath "$packages")")
-  winget.exe import --import-file "$manifest" --no-upgrade
-  chezmoi.exe apply --source "$(wslpath -w "$DIR")"
-fi

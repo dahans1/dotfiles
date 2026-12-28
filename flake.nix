@@ -93,8 +93,8 @@
             extraSpecialArgs = mkHomeArgs linux;
             modules = [
               ./nix/home.nix
-              ({ isWSL, ... }: { home.packages = lib.mkIf (!isWSL) linuxApps; })
               { home = account; }
+              { home.packages = linuxApps; }
             ];
           };
         wsl = import ./nixos {
@@ -117,10 +117,22 @@
 
       perSystem =
         { system, ... }:
-        lib.mkIf (system == linux) {
-          _module.args.pkgs = linuxPkgs;
-          packages.home-manager = inputs.home-manager.packages.${system}.home-manager;
-        };
+        lib.mkMerge [
+          (lib.mkIf (system == linux) {
+            _module.args.pkgs = linuxPkgs;
+            packages = {
+              inherit (inputs.home-manager.packages.${system}) home-manager;
+              windows = import ./windows {
+                inherit lib;
+                inherit (inputs) self;
+                pkgs = linuxPkgs;
+              };
+            };
+          })
+          (lib.mkIf (system == darwin) {
+            packages = { inherit (inputs.nix-darwin.packages.${system}) darwin-rebuild; };
+          })
+        ];
 
       flake = {
         homeConfigurations.linux =

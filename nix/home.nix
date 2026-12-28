@@ -4,7 +4,7 @@
   pkgs,
   pkgsUnstable,
   ...
-}@args:
+}:
 let
   # Compare direct package outputs only. Shared dependencies are expected.
   byOutput = builtins.groupBy (pkg: "${pkg.name}:${pkg.outputName}") config.home.packages;
@@ -12,11 +12,6 @@ let
 in
 {
   _module.args.dotfiles = "${config.home.homeDirectory}/.dotfiles";
-  _module.args.isWSL =
-    if args ? osConfig then
-      args.osConfig.wsl.enable or false
-    else
-      builtins.getEnv "WSL_DISTRO_NAME" != "";
 
   imports = [
     ./agents.nix
@@ -24,7 +19,6 @@ in
     ./git.nix
     ./nixd.nix
     ./shell.nix
-    ../windows/winget.nix
   ];
 
   assertions = [
