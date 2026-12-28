@@ -65,7 +65,7 @@
         system = linux;
         config.allowUnfree = true;
       };
-      linuxApps = lib.attrVals (import ./nix/apps.nix) (
+      linuxApps = lib.attrVals (builtins.attrNames (import ./nix/apps.nix)) (
         linuxPkgs
         // {
           hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;

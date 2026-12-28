@@ -20,9 +20,4 @@ in
   programs.zed-editor.userSettings.buffer_font_family = family;
   xdg.configFile."font.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/font.json";
-
-  # Chocolatey uses the upstream archive name.
-  windows.packages = lib.optional (
-    package != null
-  ) "nerd-fonts-${lib.removeSuffix ".tar.xz" package.src.name}";
 }

@@ -35,7 +35,7 @@ git -C "$DIR" pull --ff-only 2>/dev/null || echo "skip pull (dirty, offline, or 
 
 "${rebuild[@]}" "$@"
 
-packages="${XDG_CONFIG_HOME:-$HOME/.config}/windows/packages.config"
+packages="${XDG_CONFIG_HOME:-$HOME/.config}/windows/winget.json"
 if [[ -n "$wsl_distro" && -f "$packages" ]]; then
   # A dry run leaves the previous generation's manifest in place.
   for arg in "$@"; do
@@ -46,6 +46,6 @@ if [[ -n "$wsl_distro" && -f "$packages" ]]; then
 
   # Resolve Home Manager's symlink before handing the file to Windows.
   manifest=$(wslpath -w "$(realpath "$packages")")
-  choco.exe install "$manifest" -y
+  winget.exe import --import-file "$manifest" --no-upgrade
   chezmoi.exe apply --source "$(wslpath -w "$DIR")"
 fi

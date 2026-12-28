@@ -24,7 +24,7 @@ in
     ./git.nix
     ./nixd.nix
     ./shell.nix
-    ../windows/chocolatey.nix
+    ../windows/winget.nix
   ];
 
   assertions = [

@@ -1,4 +1,5 @@
 {
   "family": "JetBrainsMonoNL Nerd Font Mono",
-  "package": "jetbrains-mono"
+  "package": "jetbrains-mono",
+  "winget": "DEVCOM.JetBrainsMonoNerdFont"
 }
