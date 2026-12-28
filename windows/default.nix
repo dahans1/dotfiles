@@ -34,8 +34,8 @@ pkgs.writeShellApplication {
     profile=$(powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("UserProfile")' | tr -d '\r')
     profile=$(wslpath "''${profile:?}")
 
-    # The repo owns these files. Replace manual edits instead of asking.
+    # Overwrite manual edits instead of asking.
     chezmoi apply --force --source ${self}/windows/chezmoi --destination "$profile"
-    winget.exe install --exact --no-upgrade ${lib.escapeShellArgs packages}
+    winget.exe install --no-upgrade ${lib.escapeShellArgs packages}
   '';
 }
