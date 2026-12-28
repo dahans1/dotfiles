@@ -13,6 +13,6 @@ in
     enable = true;
     defaultFonts.monospace = [ font.family ];
   };
-  home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+  home.packages = [ pkgs.nerd-fonts.${font.package} ];
   xdg.configFile = linkConfig [ "font.json" ];
 }
