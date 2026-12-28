@@ -1,8 +1,6 @@
 {
   config,
   dotfiles,
-  lib,
-  pkgs,
   ...
 }:
 
@@ -13,10 +11,6 @@ let
 in
 
 {
-  assertions = [
-    (lib.hm.assertions.assertPlatform "macos/devices.nix" pkgs lib.platforms.darwin)
-  ];
-
   home.file = {
     ".config/linearmouse".source =
       config.lib.file.mkOutOfStoreSymlink "${dotfiles}/macos/config/linearmouse";

@@ -22,32 +22,30 @@ let
     ]
     ++ lib.optionals (font ? package) fonts.${font.package};
   msstore = builtins.catAttrs "msstore" shared;
-  packages = ids: map (PackageIdentifier: { inherit PackageIdentifier; }) ids;
+  source =
+    Name: ids: details:
+    lib.optional (ids != [ ]) {
+      Packages = map (PackageIdentifier: { inherit PackageIdentifier; }) ids;
+      SourceDetails = details // {
+        inherit Name;
+      };
+    };
 in
 {
   xdg.configFile."windows/winget.json" = lib.mkIf isWSL {
     text = builtins.toJSON {
       "$schema" = "https://aka.ms/winget-packages.schema.2.0.json";
-      Sources = [
-        {
-          Packages = packages winget;
-          SourceDetails = {
-            Name = "winget";
-            Argument = "https://cdn.winget.microsoft.com/cache";
-            Identifier = "Microsoft.Winget.Source_8wekyb3d8bbwe";
-            Type = "Microsoft.PreIndexed.Package";
-          };
+      Sources =
+        source "winget" winget {
+          Argument = "https://cdn.winget.microsoft.com/cache";
+          Identifier = "Microsoft.Winget.Source_8wekyb3d8bbwe";
+          Type = "Microsoft.PreIndexed.Package";
         }
-      ]
-      ++ lib.optional (msstore != [ ]) {
-        Packages = packages msstore;
-        SourceDetails = {
-          Name = "msstore";
+        ++ source "msstore" msstore {
           Argument = "https://storeedgefd.dsx.mp.microsoft.com/v9.0";
           Identifier = "StoreEdgeFD";
           Type = "Microsoft.Rest";
         };
-      };
     };
   };
 }

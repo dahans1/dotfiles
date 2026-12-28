@@ -1,0 +1,8 @@
+{
+  "format": ["nix"],
+  "ignoreLiterals": true,
+  "mode": "weak",
+  "minTokens": 20,
+  "minLines": 1,
+  "ignorePattern": ["(?m)^\\s*\"[^\"]*\"\\s*$"]
+}
