@@ -45,4 +45,6 @@ if [[ -n "${WSL_DISTRO_NAME:-}" && -f "$packages" ]]; then
   # Resolve Home Manager's symlink before handing the file to Windows.
   manifest=$(wslpath -w "$(realpath "$packages")")
   choco.exe install "$manifest" -y
+  # The manifest installs chezmoi, which writes the Windows config from windows/.
+  chezmoi.exe apply --source "$(wslpath -w "$DIR")"
 fi

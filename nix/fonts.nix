@@ -4,7 +4,7 @@
   lib,
   pkgs,
   ...
-}@args:
+}:
 
 let
   # The NL family disables ligatures in every app that uses this font.
@@ -12,11 +12,6 @@ let
   inherit (font) family;
   # A pkgs.nerd-fonts attribute name. Absent for a font installed by hand.
   package = lib.mapNullable (name: pkgs.nerd-fonts.${name}) (font.package or null);
-  isWSL =
-    if args ? osConfig then
-      args.osConfig.wsl.enable or false
-    else
-      builtins.getEnv "WSL_DISTRO_NAME" != "";
 in
 {
   fonts.fontconfig.enable = true;
@@ -26,12 +21,8 @@ in
   xdg.configFile."font.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/font.json";
 
-  # Chocolatey uses the upstream archive name. `choco upgrade` manages the version.
-  xdg.configFile."windows/packages.config" = lib.mkIf (isWSL && package != null) {
-    text = ''
-      <packages>
-        <package id="nerd-fonts-${lib.removeSuffix ".tar.xz" package.src.name}" />
-      </packages>
-    '';
-  };
+  # Chocolatey uses the upstream archive name.
+  windows.packages = lib.optional (
+    package != null
+  ) "nerd-fonts-${lib.removeSuffix ".tar.xz" package.src.name}";
 }

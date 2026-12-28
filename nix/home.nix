@@ -19,6 +19,7 @@ in
     ./git.nix
     ./nixd.nix
     ./shell.nix
+    ./windows.nix
   ];
 
   assertions = [
