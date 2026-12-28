@@ -11,21 +11,16 @@ let
     obsidian = "Obsidian.Obsidian";
     # keep-sorted end
   };
-  font = lib.importJSON ../home/.config/font.json;
-  # WinGet has no other Nerd Font. Map one you install by hand to [ ].
-  fonts.jetbrains-mono = [ "DEVCOM.JetBrainsMonoNerdFont" ];
 
-  packages =
-    shared
-    ++ fonts.${font.package}
-    ++ [
-      # keep-sorted start
-      "Docker.DockerDesktop"
-      "LinearOrbit.Linear"
-      "wez.wezterm"
-      "ZedIndustries.Zed"
-      # keep-sorted end
-    ];
+  packages = shared ++ [
+    # keep-sorted start
+    "DEVCOM.JetBrainsMonoNerdFont"
+    "Docker.DockerDesktop"
+    "LinearOrbit.Linear"
+    "wez.wezterm"
+    "ZedIndustries.Zed"
+    # keep-sorted end
+  ];
 in
 pkgs.writeShellApplication {
   name = "windows-switch";
