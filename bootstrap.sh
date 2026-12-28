@@ -20,10 +20,4 @@ if ! command -v nix >/dev/null; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 fi
 
-# The first switch installs darwin-rebuild for later rebuilds.
-if [[ "$(uname -s)" == Darwin ]] && ! command -v darwin-rebuild >/dev/null; then
-  darwin_rebuild=$(nix build --no-link --print-out-paths "$dotfiles#darwin-rebuild")
-  export PATH="$darwin_rebuild/bin:$PATH"
-fi
-
 exec "$dotfiles/rebuild.sh"

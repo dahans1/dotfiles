@@ -13,7 +13,7 @@ git -C "$dotfiles" pull --ff-only 2>/dev/null || echo "skip pull (dirty, offline
 
 case "$(uname -s)" in
 Darwin)
-  sudo darwin-rebuild switch --impure --flake "$dotfiles#mac" "$@"
+  sudo nix run "$dotfiles#darwin-rebuild" -- switch --impure --flake "$dotfiles#mac" "$@"
   ;;
 Linux)
   if [[ -e /etc/NIXOS && -n "${WSL_DISTRO_NAME:-}" ]]; then
