@@ -16,6 +16,8 @@ let
     builtins.catAttrs "winget" shared
     ++ [
       # keep-sorted start
+      "Docker.DockerDesktop"
+      "LinearOrbit.Linear"
       "wez.wezterm"
       "ZedIndustries.Zed"
       # keep-sorted end
