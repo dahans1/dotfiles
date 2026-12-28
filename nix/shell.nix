@@ -2,7 +2,7 @@
   config,
   dotfiles,
   lib,
-  linkDotfile,
+  linkConfig,
   ...
 }:
 {
@@ -18,18 +18,13 @@
     '';
   };
 
-  xdg.configFile =
-    lib.genAttrs
-      [
-        "mise/config.toml"
-        # Outside the store, so `mise lock` can update it.
-        "mise/mise.lock"
-        "varlock/agents/.env.schema"
-        "wezterm/wezterm.lua"
-      ]
-      (path: {
-        source = linkDotfile "home/.config/${path}";
-      });
+  xdg.configFile = linkConfig [
+    "mise/config.toml"
+    # Outside the store, so `mise lock` can update it.
+    "mise/mise.lock"
+    "varlock/agents/.env.schema"
+    "wezterm/wezterm.lua"
+  ];
 
   programs = {
     mise.enable = true;

@@ -1,6 +1,6 @@
 {
   lib,
-  linkDotfile,
+  linkConfig,
   pkgs,
   ...
 }:
@@ -14,5 +14,5 @@ in
     defaultFonts.monospace = [ font.family ];
   };
   home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
-  xdg.configFile."font.json".source = linkDotfile "home/.config/font.json";
+  xdg.configFile = linkConfig [ "font.json" ];
 }
