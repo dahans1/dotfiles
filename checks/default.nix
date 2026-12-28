@@ -30,6 +30,10 @@
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           darwin = evalProfile (profiles.mac username).system;
+        }
+        // {
+          # jscpd comes from mise, which a Nix build can't see. CI runs it separately.
+          pre-commit = lib.mkForce (config.pre-commit.settings.run.overrideAttrs { SKIP = "jscpd"; });
         };
 
       treefmt = {
@@ -70,7 +74,7 @@
         editorconfig-checker.enable = true;
         jscpd = {
           enable = true;
-          entry = "${pkgs.callPackage ./jscpd.nix { }}/jscpd";
+          entry = "jscpd";
           # Compare staged code with unchanged files too.
           pass_filenames = false;
           args = [
