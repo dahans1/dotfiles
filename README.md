@@ -55,3 +55,5 @@ If you set `WEZTERM_CONFIG_FILE` for an earlier version of this repo, delete it.
 ```sh
 reg.exe delete 'HKCU\Environment' /v WEZTERM_CONFIG_FILE /f
 ```
+
+Then sign out of Windows and back in. Apps can keep the old value until then.
