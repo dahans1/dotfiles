@@ -8,6 +8,7 @@ let
     # keep-sorted start
     discord = "Discord.Discord";
     hermes-desktop = "9PMXK8CZC7KR"; # Microsoft Store
+    linear = "LinearOrbit.Linear";
     obsidian = "Obsidian.Obsidian";
     # keep-sorted end
   };
@@ -16,7 +17,6 @@ let
     # keep-sorted start
     "DEVCOM.JetBrainsMonoNerdFont"
     "Docker.DockerDesktop"
-    "LinearOrbit.Linear"
     "wez.wezterm"
     "ZedIndustries.Zed"
     # keep-sorted end

@@ -57,7 +57,6 @@ in
       "google-chrome"
       "karabiner-elements"
       "keybase"
-      "linear"
       "linearmouse"
       "slack"
       # keep-sorted end

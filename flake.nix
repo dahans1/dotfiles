@@ -65,11 +65,14 @@
         system = linux;
         config.allowUnfree = true;
       };
-      linuxApps = lib.attrVals (import ./nix/apps.nix) (
-        linuxPkgs
-        // {
-          hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
-        }
+      # Skip shared apps that have no Linux build, such as Linear.
+      linuxApps = builtins.filter (lib.meta.availableOn linuxPkgs.stdenv.hostPlatform) (
+        lib.attrVals (import ./nix/apps.nix) (
+          linuxPkgs
+          // {
+            hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
+          }
+        )
       );
       mkHomeArgs = system: {
         pkgsUnstable = import inputs.nixpkgs-unstable {
