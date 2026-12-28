@@ -65,14 +65,18 @@
         system = linux;
         config.allowUnfree = true;
       };
-      # Skip shared apps that have no Linux build, such as Linear.
-      linuxApps = builtins.filter (lib.meta.availableOn linuxPkgs.stdenv.hostPlatform) (
-        lib.attrVals (import ./nix/apps.nix) (
-          linuxPkgs
-          // {
-            hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
-          }
-        )
+      # Nixpkgs has no Linux build of these shared apps.
+      notOnLinux = [
+        # keep-sorted start
+        "docker-desktop"
+        "linear"
+        # keep-sorted end
+      ];
+      linuxApps = lib.attrVals (lib.subtractLists notOnLinux (import ./nix/apps.nix)) (
+        linuxPkgs
+        // {
+          hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
+        }
       );
       mkHomeArgs = system: {
         pkgsUnstable = import inputs.nixpkgs-unstable {

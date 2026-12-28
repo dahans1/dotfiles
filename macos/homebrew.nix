@@ -52,7 +52,6 @@ in
 
     casks = import ../nix/apps.nix ++ [
       # keep-sorted start
-      "docker-desktop"
       "ghostty"
       "google-chrome"
       "karabiner-elements"

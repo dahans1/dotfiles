@@ -7,6 +7,7 @@ let
   shared = lib.attrVals (import ../nix/apps.nix) {
     # keep-sorted start
     discord = "Discord.Discord";
+    docker-desktop = "Docker.DockerDesktop";
     hermes-desktop = "9PMXK8CZC7KR"; # Microsoft Store
     linear = "LinearOrbit.Linear";
     obsidian = "Obsidian.Obsidian";
@@ -16,7 +17,6 @@ let
   packages = shared ++ [
     # keep-sorted start
     "DEVCOM.JetBrainsMonoNerdFont"
-    "Docker.DockerDesktop"
     "wez.wezterm"
     "ZedIndustries.Zed"
     # keep-sorted end
