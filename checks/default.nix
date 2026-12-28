@@ -69,11 +69,7 @@
           enable = true;
           stages = [ "pre-commit" ];
         };
-        check-json = {
-          enable = true;
-          # A chezmoi template, not JSON.
-          excludes = [ "/modify_settings\\.json$" ];
-        };
+        check-json.enable = true;
         check-merge-conflicts = {
           enable = true;
           args = [ "--assume-in-merge" ];
