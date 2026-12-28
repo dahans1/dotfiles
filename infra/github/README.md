@@ -1,7 +1,9 @@
-# GitHub branch protection
+# GitHub repository settings
 
-OpenTofu manages one ruleset for `dahans1/dotfiles`. Changes to `main` must
-arrive by pull request. The branch must be up to date and GitHub Actions
+OpenTofu manages the repository settings and one ruleset for
+`dahans1/dotfiles`. Pull requests can only be squash merged, using the pull
+request title and description for the commit, and GitHub deletes the branch
+afterward. Changes to `main` must arrive by pull request. The branch must be up to date and GitHub Actions
 must report a passing `checks` job. Solo maintainers can merge without a
 reviewer. The ruleset also blocks force pushes and deletion of `main`.
 
@@ -32,10 +34,21 @@ mise exec -- tofu providers lock -platform=linux_amd64 -platform=darwin_arm64
 
 ## Apply as the repository owner
 
-Merging this configuration does not change GitHub settings. Review the owner
-in `providers.tf` and repository in `main.tf` before applying, especially on a
-fork. Use a trusted checkout and supply `GITHUB_TOKEN` with repository
-Administration write access only for this step.
+Merging this configuration does not change GitHub settings. Before applying,
+especially on a fork, review the owner in `providers.tf` and the repository
+name in `main.tf`, including the `id` in its `import` block. Use a trusted
+checkout and supply `GITHUB_TOKEN` with repository Administration write access
+only for this step.
+
+The first apply imports the existing repository automatically and changes its
+merge settings. OpenTofu then owns its description, website, Issues, Projects,
+Wiki, Discussions, template flag and pull request options. Change them here,
+because the next apply reverts edits made on GitHub. Visibility, topics and
+security settings are not set here.
+
+`prevent_destroy` rejects any plan that would destroy the repository. Removing
+the resource block also removes that guard, so `archive_on_destroy` makes
+OpenTofu archive the repository instead of deleting it.
 
 From `infra/github/`, use the same local state for every run. Back up
 `terraform.tfstate` privately. If a ruleset already exists, import it into
@@ -43,6 +56,8 @@ the state before planning to avoid creating a duplicate.
 
 ```sh
 mise exec -- tofu init -lockfile=readonly
+# Only if the ruleset already exists. Use its ID from GitHub.
+mise exec -- tofu import github_repository_ruleset.main dotfiles:<ruleset-id>
 mise exec -- tofu plan -out=main.tfplan
 # After reviewing the plan, apply exactly those changes.
 mise exec -- tofu apply main.tfplan

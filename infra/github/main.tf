@@ -1,5 +1,32 @@
+import {
+  to = github_repository.dotfiles
+  id = "dotfiles"
+}
+
+resource "github_repository" "dotfiles" {
+  name        = "dotfiles"
+  description = "Reproducible development environment for macOS, Linux, and WSL. Declaratively managed with Nix, Home Manager, and nix-darwin."
+
+  has_issues   = true
+  has_projects = true
+  has_wiki     = true
+
+  allow_squash_merge          = true
+  allow_merge_commit          = false
+  allow_rebase_merge          = false
+  delete_branch_on_merge      = true
+  squash_merge_commit_title   = "PR_TITLE"
+  squash_merge_commit_message = "PR_BODY"
+
+  archive_on_destroy = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "github_repository_ruleset" "main" {
-  repository = "dotfiles"
+  repository = github_repository.dotfiles.name
   name       = "Protect main"
 
   target      = "branch"
