@@ -3,9 +3,12 @@
 OpenTofu manages the repository settings and one ruleset for
 `dahans1/dotfiles`. Pull requests can only be squash merged, using the pull
 request title and description for the commit, and GitHub deletes the branch
-afterward. Changes to `main` must arrive by pull request. The branch must be up to date and GitHub Actions
-must report a passing `checks` job. Solo maintainers can merge without a
-reviewer. The ruleset also blocks force pushes and deletion of `main`.
+afterward.
+
+Changes to `main` must arrive by pull request. The branch must be up to date
+and GitHub Actions must report a passing `checks` job. Review conversations
+must be resolved and history stays linear. Solo maintainers can merge without
+a reviewer. The ruleset also blocks force pushes and deletion of `main`.
 
 ## Check a change
 
