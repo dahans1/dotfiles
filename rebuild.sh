@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+wsl_distro=''
 case "$(uname -s)" in
 Darwin)
   rebuild=(sudo darwin-rebuild switch --impure --flake "$HOME/.dotfiles#mac")
   ;;
 Linux)
-  if [[ -e /etc/NIXOS && -n "${WSL_DISTRO_NAME:-}" ]]; then
+  wsl_distro=${WSL_DISTRO_NAME:-}
+  if [[ -e /etc/NIXOS && -n "$wsl_distro" ]]; then
     rebuild=(sudo nixos-rebuild switch --impure --flake "$HOME/.dotfiles#wsl")
   else
     rebuild=(nix run "$HOME/.dotfiles#home-manager" -- switch --impure --flake "$HOME/.dotfiles#linux")
@@ -34,7 +36,7 @@ git -C "$DIR" pull --ff-only 2>/dev/null || echo "skip pull (dirty, offline, or 
 "${rebuild[@]}" "$@"
 
 packages="${XDG_CONFIG_HOME:-$HOME/.config}/windows/packages.config"
-if [[ -n "${WSL_DISTRO_NAME:-}" && -f "$packages" ]]; then
+if [[ -n "$wsl_distro" && -f "$packages" ]]; then
   # A dry run leaves the previous generation's manifest in place.
   for arg in "$@"; do
     case "$arg" in
