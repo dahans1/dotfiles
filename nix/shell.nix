@@ -2,6 +2,7 @@
   config,
   dotfiles,
   lib,
+  linkDotfile,
   ...
 }:
 {
@@ -27,7 +28,7 @@
         "wezterm/wezterm.lua"
       ]
       (path: {
-        source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/${path}";
+        source = linkDotfile "home/.config/${path}";
       });
 
   programs = {

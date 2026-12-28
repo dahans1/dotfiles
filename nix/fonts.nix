@@ -1,7 +1,6 @@
 {
-  config,
-  dotfiles,
   lib,
+  linkDotfile,
   pkgs,
   ...
 }:
@@ -16,6 +15,5 @@ in
   };
   home.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
   programs.zed-editor.userSettings.buffer_font_family = font.family;
-  xdg.configFile."font.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/font.json";
+  xdg.configFile."font.json".source = linkDotfile "home/.config/font.json";
 }
