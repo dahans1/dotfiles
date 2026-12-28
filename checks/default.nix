@@ -21,6 +21,10 @@
       };
       # Force evaluation of the profile without building or activating it.
       evalProfile = package: builtins.seq package.drvPath pkgs.emptyFile;
+      jscpdHooks = [
+        "jscpd"
+        "jscpd-nix"
+      ];
     in
     {
       checks =
@@ -30,6 +34,14 @@
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           darwin = evalProfile (profiles.mac username).system;
+        }
+        // {
+          # jscpd comes from mise, which a Nix build can't see. CI runs it separately.
+          pre-commit = lib.mkForce (
+            config.pre-commit.settings.run.overrideAttrs {
+              SKIP = lib.concatStringsSep "," jscpdHooks;
+            }
+          );
         };
 
       treefmt = {
@@ -68,25 +80,25 @@
           settings.edit = false;
         };
         editorconfig-checker.enable = true;
-        jscpd = {
-          enable = true;
-          entry = "${pkgs.callPackage ./jscpd.nix { }}/jscpd";
-          # Compare staged code with unchanged files too.
-          pass_filenames = false;
-          args = [
-            "--min-tokens=30"
-            "--ignore=**/package-lock.json,**/*.lock,**/mise/locks/**"
-            "--exit-code=1"
-            "."
-          ];
-        };
         luacheck.enable = true;
         nixf-diagnose.enable = true;
         shellcheck.enable = true;
         statix.enable = true;
         treefmt.enable = true;
         typos.enable = true;
-      };
+      }
+      # jscpd-nix also catches Nix that differs only in its strings. That setting
+      # would flag ordinary JSON, so it gets its own pass.
+      // lib.genAttrs jscpdHooks (name: {
+        enable = true;
+        entry = "jscpd";
+        pass_filenames = false;
+        args = [
+          "--config=checks/${name}.json"
+          "--exit-code=1"
+          "."
+        ];
+      });
 
       devShells.default = pkgs.mkShellNoCC {
         packages = [ pkgs.nixfmt ] ++ config.pre-commit.settings.enabledPackages;

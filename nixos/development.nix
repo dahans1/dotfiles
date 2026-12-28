@@ -1,9 +1,5 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 {
-  assertions = [
-    (lib.hm.assertions.assertPlatform "nixos/development.nix" pkgs lib.platforms.linux)
-  ];
-
   home = {
     packages = with pkgs; [
       # keep-sorted start
