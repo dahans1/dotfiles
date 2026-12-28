@@ -71,15 +71,7 @@
         shellcheck.enable = true;
         statix.enable = true;
         treefmt.enable = true;
-        typos = {
-          enable = true;
-          settings.config.type.tflint = {
-            extend-glob = [ ".tflint.hcl" ];
-            extend-ignore-re = [
-              "(?s)-----BEGIN PGP PUBLIC KEY BLOCK-----.*?-----END PGP PUBLIC KEY BLOCK-----"
-            ];
-          };
-        };
+        typos.enable = true;
       };
 
       devShells.default = pkgs.mkShellNoCC {
