@@ -34,6 +34,12 @@
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/v1.1.2";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -78,9 +84,12 @@
           account:
           inputs.home-manager.lib.homeManagerConfiguration {
             pkgs = linuxPkgs;
-            extraSpecialArgs = mkHomeArgs linux;
+            extraSpecialArgs = mkHomeArgs linux // {
+              hermesDesktop = inputs.hermes-agent.packages.${linux}.desktop;
+            };
             modules = [
               ./nix/home.nix
+              ./linux/home.nix
               { home = account; }
             ];
           };

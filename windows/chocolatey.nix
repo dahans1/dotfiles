@@ -1,16 +1,9 @@
 {
   config,
+  isWSL,
   lib,
   ...
-}@args:
-
-let
-  isWSL =
-    if args ? osConfig then
-      args.osConfig.wsl.enable or false
-    else
-      builtins.getEnv "WSL_DISTRO_NAME" != "";
-in
+}:
 {
   options.windows.packages = lib.mkOption {
     type = lib.types.listOf lib.types.str;
@@ -19,7 +12,7 @@ in
   };
 
   config = {
-    windows.packages = [
+    windows.packages = import ../nix/apps.nix ++ [
       # keep-sorted start
       "chezmoi"
       "wezterm"
