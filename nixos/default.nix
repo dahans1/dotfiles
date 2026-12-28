@@ -20,17 +20,7 @@ inputs.nixpkgs-linux.lib.nixosSystem {
       system.stateVersion = "26.11";
 
       wsl.defaultUser = username;
-      programs = {
-        zsh.enable = true;
-        ssh = {
-          startAgent = true;
-          # Cache the key on first use without managing private identities.
-          hosts."github.com" = {
-            order = 100;
-            AddKeysToAgent = true;
-          };
-        };
-      };
+      programs.zsh.enable = true;
       users.users.${username}.shell = pkgs.zsh;
       home-manager.users.${username} = import ./home.nix;
     })
