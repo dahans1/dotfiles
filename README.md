@@ -34,15 +34,17 @@ Run the rebuild as your regular user. The script tries `git pull --ff-only` befo
 
 ## Monospace font
 
-Change the name in [home/.config/wezterm/font-family](home/.config/wezterm/font-family) and rebuild. Home Manager selects the matching Nerd Fonts package from Nixpkgs. It sets the family for Fontconfig, Ghostty, and Zed. WezTerm reads the file itself. For other fonts, install the family separately.
+[home/.config/wezterm/font.json](home/.config/wezterm/font.json) holds the font. `family` is the font name. `package` is an attribute name in `pkgs.nerd-fonts`. Change both together, then rebuild. The build does not check that the package contains the family.
+
+Home Manager installs the package and sets the family for Fontconfig, Ghostty, and Zed. WezTerm reads the file itself. For a font you install yourself, omit `package`.
 
 ### Windows fonts from WSL
 
 Install [Chocolatey](https://chocolatey.org/install) on Windows and make sure `choco.exe` is on your WSL path. Run WSL from a Windows terminal opened as administrator for the first install and when the font package changes. Use your regular Linux account inside WSL.
 
-After a successful WSL rebuild, `./rebuild.sh` applies `~/.config/windows/packages.config` with Chocolatey. Home Manager generates the package name from the pinned Nixpkgs catalog. Chocolatey installs its latest release of that package. Use `choco upgrade` to manage updates. Windows and Linux can therefore differ by a release. Chocolatey installs the whole font package, while apps use only the selected family.
+After a successful WSL rebuild, `./rebuild.sh` applies `~/.config/windows/packages.config` with Chocolatey. Home Manager takes the package name from the font package in the pinned Nixpkgs. Chocolatey installs its latest release of that package. Use `choco upgrade` to manage updates. Windows and Linux can therefore differ by a release. Chocolatey installs the whole font package, while apps use only the selected family.
 
-Set `buffer_font_family` in Zed's Windows settings to the same name by hand. Do this once, and again after you change the font.
+Nix does not write Zed's Windows settings. Set `buffer_font_family` there by hand to the same name. Do this once, and again after you change the font.
 
 ## Windows WezTerm with NixOS-WSL
 
@@ -52,4 +54,4 @@ Install WezTerm on Windows. From NixOS, point Windows WezTerm at the shared [Lua
 setx.exe WEZTERM_CONFIG_FILE "$(wslpath -w "$HOME/.dotfiles/home/.config/wezterm/wezterm.lua")"
 ```
 
-WezTerm reads the font name from the `font-family` file next to its configuration. Reopen WezTerm after changing the font. It starts a shell in the `NixOS` distribution.
+WezTerm reads the font name from the `font.json` file next to its configuration. Reopen WezTerm after changing the font. It starts a shell in the `NixOS` distribution.

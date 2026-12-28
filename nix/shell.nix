@@ -20,8 +20,8 @@
   };
 
   xdg.configFile = {
-    "wezterm/font-family".source =
-      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/font-family";
+    "wezterm/font.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/font.json";
     "wezterm/wezterm.lua".source =
       config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm/wezterm.lua";
     "mise/config.toml".source =

@@ -2,35 +2,27 @@
 
 let
   # The NL family disables ligatures in every app that uses this font.
-  family = lib.fileContents ../home/.config/wezterm/font-family;
-  isNerdFont = lib.hasInfix " Nerd Font" family;
+  font = lib.importJSON ../home/.config/wezterm/font.json;
+  inherit (font) family;
+  # A pkgs.nerd-fonts attribute name. Absent for a font installed by hand.
+  package = lib.mapNullable (name: pkgs.nerd-fonts.${name}) (font.package or null);
   isWSL =
     if args ? osConfig then
       args.osConfig.wsl.enable or false
     else
       builtins.getEnv "WSL_DISTRO_NAME" != "";
-
-  # Resolve the package from the same catalog Nixpkgs uses to build Nerd Fonts.
-  catalog = lib.importJSON (pkgs.path + "/pkgs/data/fonts/nerd-fonts/manifests/fonts.json");
-  stem = lib.removeSuffix "NL" (builtins.head (lib.splitString " Nerd Font" family));
-  entry = lib.findSingle (
-    font: stem == font.patchedName || stem == "${font.patchedName}Mono"
-  ) (throw "Unknown Nerd Font: ${family}") (throw "Ambiguous Nerd Font: ${family}") catalog;
-  name = lib.toLower entry.caskName;
-  packageName = lib.optionalString (builtins.match "[0-9].*" name != null) "_" + name;
-  font = pkgs.nerd-fonts.${packageName};
 in
 {
   fonts.fontconfig.enable = true;
   fonts.fontconfig.defaultFonts.monospace = [ family ];
-  home.packages = lib.optional isNerdFont font;
+  home.packages = lib.optional (package != null) package;
   programs.zed-editor.userSettings.buffer_font_family = family;
 
   # Chocolatey uses the upstream archive name. `choco upgrade` manages the version.
-  xdg.configFile."windows/packages.config" = lib.mkIf (isWSL && isNerdFont) {
+  xdg.configFile."windows/packages.config" = lib.mkIf (isWSL && package != null) {
     text = ''
       <packages>
-        <package id="nerd-fonts-${entry.folderName}" />
+        <package id="nerd-fonts-${lib.removeSuffix ".tar.xz" package.src.name}" />
       </packages>
     '';
   };
