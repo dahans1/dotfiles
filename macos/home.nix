@@ -16,6 +16,7 @@
     "ghostty/config".source =
       config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/ghostty/config";
     # The linked config includes this file.
-    "ghostty/font".text = "font-family = ${config.home.sessionVariables.DEFAULT_MONOSPACE_FONT}\n";
+    "ghostty/font".text =
+      "font-family = ${builtins.head config.fonts.fontconfig.defaultFonts.monospace}\n";
   };
 }

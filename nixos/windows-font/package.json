@@ -1,8 +1,0 @@
-{
-  "name": "windows-font",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "jsonc-parser": "3.3.1"
-  }
-}

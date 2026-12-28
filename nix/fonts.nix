@@ -2,7 +2,7 @@
 
 let
   # The NL family disables ligatures in every app that uses this font.
-  family = "JetBrainsMonoNL Nerd Font Mono";
+  family = lib.fileContents ../home/.config/wezterm/font-family;
   isNerdFont = lib.hasInfix " Nerd Font" family;
   isWSL =
     if args ? osConfig then
@@ -24,7 +24,6 @@ in
   fonts.fontconfig.enable = true;
   fonts.fontconfig.defaultFonts.monospace = [ family ];
   home.packages = lib.optional isNerdFont font;
-  home.sessionVariables.DEFAULT_MONOSPACE_FONT = family;
   programs.zed-editor.userSettings.buffer_font_family = family;
 
   # Chocolatey uses the upstream archive name. `choco upgrade` manages the version.
