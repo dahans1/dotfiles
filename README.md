@@ -40,7 +40,7 @@ Change `family` in [nix/fonts.nix](nix/fonts.nix) and rebuild. Home Manager sele
 
 Install [Chocolatey](https://chocolatey.org/install) on Windows and make sure `choco.exe` is on your WSL path. Run WSL from a Windows terminal opened as administrator for the first install and when the font package changes. Use your regular Linux account inside WSL.
 
-After a successful WSL rebuild, `./rebuild.sh` applies `~/.config/windows/packages.config` with Chocolatey. Home Manager generates the package name and Nerd Fonts release from the pinned Nixpkgs catalog. Chocolatey installs the whole font package for Windows, while apps use only the selected family. The matching release must be available in Chocolatey.
+After a successful WSL rebuild, `./rebuild.sh` applies `~/.config/windows/packages.config` with Chocolatey. Home Manager generates the package name from the pinned Nixpkgs catalog. Chocolatey installs its latest release of that package. Use `choco upgrade` to manage updates. Windows and Linux can therefore differ by a release. Chocolatey installs the whole font package, while apps use only the selected family.
 
 ## Windows WezTerm with NixOS-WSL
 

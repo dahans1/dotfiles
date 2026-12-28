@@ -27,11 +27,11 @@ in
   home.sessionVariables.DEFAULT_MONOSPACE_FONT = family;
   programs.zed-editor.userSettings.buffer_font_family = family;
 
-  # Chocolatey uses the upstream archive name and Nerd Fonts release number.
+  # Chocolatey uses the upstream archive name. `choco upgrade` manages the version.
   xdg.configFile."windows/packages.config" = lib.mkIf (isWSL && isNerdFont) {
     text = ''
       <packages>
-        <package id="nerd-fonts-${entry.folderName}" version="${font.releaseVersion}" />
+        <package id="nerd-fonts-${entry.folderName}" />
       </packages>
     '';
   };
