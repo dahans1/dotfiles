@@ -1,6 +1,6 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- /* Rewrite only when the font differs, so comments and key order survive otherwise. */ -}}
-{{- $family := (include "../home/.config/font.json" | fromJson).family -}}
+{{- $family := (include "../../home/.config/font.json" | fromJson).family -}}
 {{- $settings := .chezmoi.stdin | trimPrefix "\ufeff" | default "{}" | fromJsonc -}}
 {{- if eq (dig "buffer_font_family" "" $settings) $family -}}
 {{-   .chezmoi.stdin -}}

@@ -19,8 +19,13 @@ in
   };
 
   config = {
-    # rebuild.sh uses it to configure the Windows side.
-    windows.packages = [ "chezmoi" ];
+    windows.packages = [
+      # keep-sorted start
+      "chezmoi"
+      "wezterm"
+      "zed-editor"
+      # keep-sorted end
+    ];
 
     # `choco upgrade` manages the versions.
     xdg.configFile."windows/packages.config" = lib.mkIf isWSL {
