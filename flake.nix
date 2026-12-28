@@ -65,6 +65,12 @@
         system = linux;
         config.allowUnfree = true;
       };
+      linuxApps = lib.attrVals (import ./nix/apps.nix) (
+        linuxPkgs
+        // {
+          hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
+        }
+      );
       mkHomeArgs = system: {
         pkgsUnstable = import inputs.nixpkgs-unstable {
           inherit system;
@@ -84,12 +90,10 @@
           account:
           inputs.home-manager.lib.homeManagerConfiguration {
             pkgs = linuxPkgs;
-            extraSpecialArgs = mkHomeArgs linux // {
-              hermesDesktop = inputs.hermes-agent.packages.${linux}.desktop;
-            };
+            extraSpecialArgs = mkHomeArgs linux;
             modules = [
               ./nix/home.nix
-              ./linux/home.nix
+              ({ isWSL, ... }: { home.packages = lib.mkIf (!isWSL) linuxApps; })
               { home = account; }
             ];
           };
