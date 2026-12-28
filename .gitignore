@@ -17,9 +17,6 @@
 *.pkg
 deploy_key*
 
-# Karabiner timestamped backups
-/macos/config/karabiner/automatic_backups/
-
 # macOS + nix noise
 .DS_Store
 result
