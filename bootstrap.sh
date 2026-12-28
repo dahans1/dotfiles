@@ -20,4 +20,4 @@ if ! command -v nix >/dev/null; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 fi
 
-exec "$dotfiles/rebuild.sh"
+exec "$dotfiles/rebuild.sh" "$@"

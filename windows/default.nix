@@ -31,8 +31,7 @@ pkgs.writeShellApplication {
   name = "windows-switch";
   runtimeInputs = [ pkgs.chezmoi ];
   text = ''
-    # cmd.exe warns on stderr when WSL starts it outside a Windows drive.
-    profile=$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')
+    profile=$(powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("UserProfile")' | tr -d '\r')
     profile=$(wslpath "''${profile:?}")
 
     # The repo owns these files. Replace manual edits instead of asking.

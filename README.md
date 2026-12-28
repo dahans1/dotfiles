@@ -22,4 +22,6 @@ Fork the repo, clone it into `~/.dotfiles`, and review your platform's settings.
 ./rebuild.sh   # after each change
 ```
 
+The rebuild tries `git pull --ff-only` before switching, so check that your upstream points to your fork. Switching installs the declared mise tools, and Pi installs its extensions when it next starts. Commit any changes under `home/.config/mise/`.
+
 [Optional agent setup](.rulesync/README.md)
