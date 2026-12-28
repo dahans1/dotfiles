@@ -1,7 +1,14 @@
 { isWSL, lib, ... }:
 
 let
-  shared = builtins.attrValues (import ../nix/apps.nix);
+  # Nous Research publishes Hermes in the Microsoft Store, not the winget source.
+  shared = lib.attrVals (import ../nix/apps.nix) {
+    # keep-sorted start
+    discord.winget = "Discord.Discord";
+    hermes-desktop.msstore = "9PMXK8CZC7KR";
+    obsidian.winget = "Obsidian.Obsidian";
+    # keep-sorted end
+  };
   font = lib.importJSON ../home/.config/font.json;
   winget =
     builtins.catAttrs "winget" shared

@@ -50,7 +50,7 @@ in
     # prefer to keep all packages on Nix (home.packages, pinned by flake.lock).
     brews = [ ];
 
-    casks = builtins.attrNames (import ../nix/apps.nix) ++ [
+    casks = import ../nix/apps.nix ++ [
       # keep-sorted start
       "docker-desktop"
       "ghostty"
