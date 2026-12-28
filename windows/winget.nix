@@ -10,6 +10,8 @@ let
     # keep-sorted end
   };
   font = lib.importJSON ../home/.config/font.json;
+  # WinGet has no other Nerd Font. Map one you install by hand to [ ].
+  fonts.jetbrains-mono = [ "DEVCOM.JetBrainsMonoNerdFont" ];
   winget =
     builtins.catAttrs "winget" shared
     ++ [
@@ -18,7 +20,7 @@ let
       "ZedIndustries.Zed"
       # keep-sorted end
     ]
-    ++ lib.optional (font ? package && font ? winget) font.winget;
+    ++ lib.optionals (font ? package) fonts.${font.package};
   msstore = builtins.catAttrs "msstore" shared;
   packages = ids: map (PackageIdentifier: { inherit PackageIdentifier; }) ids;
 in
