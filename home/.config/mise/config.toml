@@ -5,7 +5,7 @@ locked_scopes = ["global"]
 
 [tools]
 "npm:jscpd" = "5.5.0"
-"npm:open-pstack" = "1.0.2"
+"npm:open-pstack" = "1.0.3"
 "npm:rulesync" = "50.0.0"
 "npm:varlock" = "1.26.0"
 "npm:vite-plus" = "1.12.0"

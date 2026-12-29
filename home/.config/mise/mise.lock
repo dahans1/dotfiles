@@ -9,10 +9,10 @@ backend = "npm:jscpd"
 specifiers = ["5.5.0"]
 
 [[tools."npm:open-pstack"]]
-version = "1.0.2"
-aube = { path = "locks/npm-open-pstack/1.0.2", digest = "sha256:880dd52c48b0a8e52f773e994e2753cc08bf43335a54b615cde31c8a3c234832" }
+version = "1.0.3"
+aube = { path = "locks/npm-open-pstack/1.0.3", digest = "sha256:60debec346995419a876b77ec2b538507a74775f1b4f412065e3f0ca6dba9c3e" }
 backend = "npm:open-pstack"
-specifiers = ["1.0.2"]
+specifiers = ["1.0.3"]
 
 [[tools."npm:rulesync"]]
 version = "50.0.0"
