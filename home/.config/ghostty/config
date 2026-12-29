@@ -1,1 +1,2 @@
 bell-features = no-system,no-audio,no-attention,no-title,no-border
+config-file = font

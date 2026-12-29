@@ -1,7 +1,7 @@
 {
   config,
-  dotfiles,
   lib,
+  linkConfig,
   pkgs,
   ...
 }:
@@ -12,6 +12,9 @@
     (lib.hm.assertions.assertPlatform "macos/home.nix" pkgs lib.platforms.darwin)
   ];
 
-  xdg.configFile."ghostty/config".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/ghostty/config";
+  xdg.configFile = linkConfig [ "ghostty/config" ] // {
+    # The linked config includes this file.
+    "ghostty/font".text =
+      "font-family = ${builtins.head config.fonts.fontconfig.defaultFonts.monospace}\n";
+  };
 }

@@ -34,6 +34,12 @@
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent/v1.1.2";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,6 +65,19 @@
         system = linux;
         config.allowUnfree = true;
       };
+      # Nixpkgs has no Linux build of these shared apps.
+      notOnLinux = [
+        # keep-sorted start
+        "docker-desktop"
+        "linear"
+        # keep-sorted end
+      ];
+      linuxApps = lib.attrVals (lib.subtractLists notOnLinux (import ./nix/apps.nix)) (
+        linuxPkgs
+        // {
+          hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
+        }
+      );
       mkHomeArgs = system: {
         pkgsUnstable = import inputs.nixpkgs-unstable {
           inherit system;
@@ -82,6 +101,7 @@
             modules = [
               ./nix/home.nix
               { home = account; }
+              { home.packages = linuxApps; }
             ];
           };
         wsl = import ./nixos {
@@ -104,10 +124,22 @@
 
       perSystem =
         { system, ... }:
-        lib.mkIf (system == linux) {
-          _module.args.pkgs = linuxPkgs;
-          packages.home-manager = inputs.home-manager.packages.${system}.home-manager;
-        };
+        lib.mkMerge [
+          (lib.mkIf (system == linux) {
+            _module.args.pkgs = linuxPkgs;
+            packages = {
+              inherit (inputs.home-manager.packages.${system}) home-manager;
+              windows = import ./windows {
+                inherit lib;
+                inherit (inputs) self;
+                pkgs = linuxPkgs;
+              };
+            };
+          })
+          (lib.mkIf (system == darwin) {
+            packages = { inherit (inputs.nix-darwin.packages.${system}) darwin-rebuild; };
+          })
+        ];
 
       flake = {
         homeConfigurations.linux =

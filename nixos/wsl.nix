@@ -22,6 +22,7 @@ in
   wsl = {
     enable = true;
     docker-desktop.enable = true;
+    startMenuLaunchers = true;
     useWindowsDriver = true;
 
     # Zed runs these via wsl.exe --exec for platform detection and extension uploads.

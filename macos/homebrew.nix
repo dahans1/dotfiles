@@ -50,16 +50,13 @@ in
     # prefer to keep all packages on Nix (home.packages, pinned by flake.lock).
     brews = [ ];
 
-    casks = [
+    casks = import ../nix/apps.nix ++ [
       # keep-sorted start
-      "docker-desktop"
       "ghostty"
       "google-chrome"
       "karabiner-elements"
       "keybase"
-      "linear"
       "linearmouse"
-      "obsidian"
       "slack"
       # keep-sorted end
     ];

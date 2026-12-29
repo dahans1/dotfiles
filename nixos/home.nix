@@ -1,6 +1,3 @@
-let
-  font = "iMWritingMono Nerd Font Mono";
-in
 {
   imports = [
     ../nix/home.nix
@@ -8,6 +5,4 @@ in
     ./development.nix
     ../nix/editors.nix
   ];
-
-  fonts.fontconfig.defaultFonts.monospace = [ font ];
 }
