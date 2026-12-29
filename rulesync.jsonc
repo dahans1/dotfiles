@@ -12,7 +12,7 @@
   // Renovate moves each commit along the branch in its comment.
   "sources": [
     {
-      "source": "upstash/context7@927e4d467e5872c940a6425d4a061998942f517d", // master
+      "source": "upstash/context7@b7915d6cb5a7862d889c4b28b25bc2051ad3ea83", // master
       "skills": [
         "context7-mcp"
       ]
