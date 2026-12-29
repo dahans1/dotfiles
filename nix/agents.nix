@@ -7,10 +7,19 @@
 }:
 let
   pstack = "${config.xdg.dataHome}/mise/installs/npm-open-pstack/global/node_modules/open-pstack/plugin";
+  piExtensions = pkgs.importNpmLock.buildNodeModules {
+    npmRoot = ./pi;
+    nodejs = pkgs.nodejs_26;
+    # Matches .npmrc, which this builder does not read.
+    derivationArgs.npmFlags = [ "--legacy-peer-deps" ];
+  };
 in
 {
+  # A fixed path. Pi's settings would keep an entry for every old store path.
+  xdg.dataFile."pi-extensions".source = "${piExtensions}/node_modules";
+
   home = {
-    # Node runs the npm tools from mise and installs Pi's extensions.
+    # Node runs the npm tools from mise.
     packages = [
       # keep-sorted start
       pkgs.nodejs_26
@@ -42,9 +51,9 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        packages = lib.mapAttrsToList (
-          name: version: "npm:${name}@${version}"
-        ) (lib.importJSON ./pi/package.json).dependencies;
+        packages = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
+          builtins.attrNames (lib.importJSON ./pi/package.json).dependencies
+        );
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
       };
