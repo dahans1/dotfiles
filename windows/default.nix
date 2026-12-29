@@ -8,10 +8,10 @@ let
   shared = lib.attrVals (import ../nix/apps.nix) {
     # keep-sorted start
     discord.winget."Discord.Discord" = "1.0.9275";
-    docker-desktop.winget."Docker.DockerDesktop" = "4.80.0";
+    docker-desktop.winget."Docker.DockerDesktop" = "4.103.0";
     hermes-desktop.msstore."9PMXK8CZC7KR" = null; # The Store picks the version.
-    linear.winget."LinearOrbit.Linear" = "1.28.7";
-    obsidian.winget."Obsidian.Obsidian" = "1.15.1";
+    linear.winget."LinearOrbit.Linear" = "1.32.10";
+    obsidian.winget."Obsidian.Obsidian" = "1.16.2";
     # keep-sorted end
   };
   windowsOnly.winget = {
