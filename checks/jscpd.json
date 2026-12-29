@@ -1,4 +1,4 @@
 {
   "minTokens": 30,
-  "ignore": ["**/mise/locks/**"]
+  "ignore": ["**/mise/locks/**", "**/package-lock.json"]
 }

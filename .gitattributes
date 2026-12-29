@@ -1,2 +1,3 @@
-home/.config/mise/locks/** linguist-generated
-rulesync.lock linguist-generated
+**/mise/locks/** linguist-generated
+**/package-lock.json linguist-generated
+*.lock linguist-generated
