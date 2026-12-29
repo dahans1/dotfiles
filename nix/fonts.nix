@@ -1,6 +1,5 @@
 {
   lib,
-  linkConfig,
   pkgs,
   ...
 }:
@@ -14,5 +13,8 @@ in
     defaultFonts.monospace = [ font.family ];
   };
   home.packages = [ pkgs.nerd-fonts.${font.package} ];
-  xdg.configFile = linkConfig [ "font.json" ];
+  # wezterm.lua loads this module.
+  xdg.configFile."wezterm/font.lua".text = ''
+    return "${font.family}"
+  '';
 }
