@@ -28,6 +28,58 @@
         "digest"
       ],
       "groupName": "github actions"
+    },
+    {
+      "matchDatasources": [
+        "custom.winget"
+      ],
+      "groupName": "windows apps"
     }
-  ]
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "WinGet packages",
+      "managerFilePatterns": [
+        "/^windows/default\\.nix$/"
+      ],
+      "matchStrings": [
+        "\"(?<depName>[\\w-]+(?:\\.[\\w-]+)+)\" = \"(?<currentValue>[^\"]+)\";"
+      ],
+      "datasourceTemplate": "custom.winget",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "Nix installer",
+      "managerFilePatterns": [
+        "/^bootstrap\\.sh$/"
+      ],
+      "matchStrings": [
+        "install\\.determinate\\.systems/nix/tag/(?<currentValue>v[\\d.]+)"
+      ],
+      "depNameTemplate": "DeterminateSystems/nix-installer",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Agent skills",
+      "managerFilePatterns": [
+        "/^rulesync\\.jsonc$/"
+      ],
+      "matchStrings": [
+        "\"source\": \"(?<depName>[^@\"]+)@(?<currentDigest>[a-f0-9]{40})\", // (?<currentValue>\\S+)"
+      ],
+      "packageNameTemplate": "https://github.com/{{depName}}",
+      "datasourceTemplate": "git-refs"
+    }
+  ],
+  "customDatasources": {
+    "winget": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/{{lowercase (replace '^(.).*$' '$1' packageName)}}/{{replace '\\.' '/' packageName}}",
+      "transformTemplates": [
+        "{\"releases\": [$[type='dir' and $match(name, /^[0-9]/)].{\"version\": name}]}"
+      ]
+    }
+  }
 }

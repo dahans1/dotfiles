@@ -1,0 +1,11 @@
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+locked = true
+locked_scopes = ["global"]
+
+[tools]
+"npm:jscpd" = "5.5.0"
+"npm:open-pstack" = "1.0.3"
+"npm:rulesync" = "57.0.0"
+"npm:varlock" = "1.26.0"
+"npm:vite-plus" = "1.12.0"

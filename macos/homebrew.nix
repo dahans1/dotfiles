@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   username,
   ...
@@ -31,6 +32,10 @@ in
   nix-homebrew = {
     enable = true;
     user = username;
+    taps = {
+      "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      "homebrew/homebrew-core" = inputs.homebrew-core;
+    };
   };
 
   homebrew = {
@@ -39,8 +44,8 @@ in
     onActivation = {
       # Keep unlisted packages installed. Report extra casks after activation.
       cleanup = "none";
-      # `brew update` — refresh catalog
-      autoUpdate = true;
+      # flake.lock pins the catalog.
+      autoUpdate = false;
       # upgrade outdated brews/casks on rebuild
       # (self-updating casks are skipped; no greedy)
       upgrade = true;
@@ -50,16 +55,13 @@ in
     # prefer to keep all packages on Nix (home.packages, pinned by flake.lock).
     brews = [ ];
 
-    casks = [
+    casks = import ../nix/apps.nix ++ [
       # keep-sorted start
-      "docker-desktop"
       "ghostty"
       "google-chrome"
       "karabiner-elements"
       "keybase"
-      "linear"
       "linearmouse"
-      "obsidian"
       "slack"
       # keep-sorted end
     ];

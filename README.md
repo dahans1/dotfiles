@@ -2,33 +2,26 @@
 
 My development environment for **macOS, Linux, and WSL**, built from [one Nix flake](flake.nix). [Home Manager](https://nix-community.github.io/home-manager/) keeps my shell, Git, and editor settings consistent across machines.
 
-[Shared profile](nix/home.nix) · [Config files](home/) · [Rebuild script](rebuild.sh) · [MIT license](LICENSE)
+[Shared profile](nix/home.nix) · [Shared apps](nix/apps.nix) · [Config files](home/) · [MIT license](LICENSE)
 
 ## What gets managed
 
 | Platform | Architecture | Scope |
 | --- | --- | --- |
-| [macOS](macos/) | Apple silicon | System and home through [nix-darwin](https://github.com/nix-darwin/nix-darwin) |
-| [Linux](linux/), including Ubuntu on WSL | x86-64 | Home only, through standalone Home Manager |
+| [macOS](macos/) | Apple silicon | System, home, and apps through [nix-darwin](https://github.com/nix-darwin/nix-darwin) and Homebrew |
+| [Linux](nix/home.nix) | x86-64 | Home and apps through Home Manager |
 | [NixOS on WSL](nixos/) | x86-64 | System and home through [NixOS-WSL](https://nix-community.github.io/NixOS-WSL/install.html) |
+| [Windows](windows/) | x86-64 | Apps and settings through WinGet and chezmoi, applied from NixOS on WSL |
 
 ## Make it yours
 
-Start with [Nix](https://nix.dev/install-nix.html) and enable `nix-command` and `flakes`. On macOS, you'll also need `darwin-rebuild` on your path.
-
-Clone your fork into `~/.dotfiles`, then evaluate all three profiles without building or activating them.
+Fork the repo, clone it into `~/.dotfiles`, and review your platform's settings. Keep your Git identity in `~/.gitconfig` and credentials outside the repo.
 
 ```sh
-cd ~/.dotfiles
-nix flake check --all-systems --no-build
+./bootstrap.sh # once per machine
+./rebuild.sh   # after each change
 ```
 
-Review your platform's settings and back up conflicting files. Keep your Git identity in `~/.gitconfig` and credentials outside the repo.
-
-Run the rebuild as your regular user. The script tries `git pull --ff-only` before switching, so check that your upstream points to your fork.
-
-```sh
-./rebuild.sh
-```
+The rebuild tries `git pull --ff-only` before switching, so check that your upstream points to your fork. Switching installs the declared mise tools and Pi extensions. Commit any changes under `home/.config/mise/`.
 
 [Optional agent setup](.rulesync/README.md)

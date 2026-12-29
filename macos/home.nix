@@ -1,4 +1,10 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  linkConfig,
+  pkgs,
+  ...
+}:
 {
   imports = [ ./devices.nix ];
 
@@ -6,6 +12,9 @@
     (lib.hm.assertions.assertPlatform "macos/home.nix" pkgs lib.platforms.darwin)
   ];
 
-  # The Homebrew cask provides Ghostty.
-  programs.ghostty.enable = true;
+  xdg.configFile = linkConfig [ "ghostty/config" ] // {
+    # The linked config includes this file.
+    "ghostty/font".text =
+      "font-family = ${builtins.head config.fonts.fontconfig.defaultFonts.monospace}\n";
+  };
 }

@@ -1,0 +1,2 @@
+{{ $font := include "../../home/.config/font.json" | fromJson -}}
+{{ dict "buffer_font_family" $font.family | toPrettyJson -}}

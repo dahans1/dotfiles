@@ -6,12 +6,24 @@
   ...
 }:
 let
+  dotfiles = "${config.home.homeDirectory}/.dotfiles";
   # Compare direct package outputs only. Shared dependencies are expected.
   byOutput = builtins.groupBy (pkg: "${pkg.name}:${pkg.outputName}") config.home.packages;
   duplicates = builtins.filter (group: builtins.length group > 1) (builtins.attrValues byOutput);
 in
 {
+  _module.args = {
+    inherit dotfiles;
+    # Link files in home/.config to the checkout, so edits apply without a rebuild.
+    linkConfig =
+      paths:
+      lib.genAttrs paths (path: {
+        source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/${path}";
+      });
+  };
+
   imports = [
+    ./agents.nix
     ./fonts.nix
     ./git.nix
     ./nixd.nix

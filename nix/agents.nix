@@ -1,29 +1,43 @@
 {
   config,
+  lib,
   pkgs,
   pkgsUnstable,
   ...
 }:
 let
-  nodejs = pkgs.nodejs_26;
-  cli = pkgs.callPackage ./cli { inherit nodejs; };
-  piModules = ".pi/agent/dotfiles";
-  piDir = "${config.home.homeDirectory}/${piModules}";
+  pstack = "${config.xdg.dataHome}/mise/installs/npm-open-pstack/global/node_modules/open-pstack/plugin";
+  piExtensions = pkgs.importNpmLock.buildNodeModules {
+    npmRoot = ./pi;
+    nodejs = pkgs.nodejs_26;
+    # The builder ignores the .npmrc next to package.json.
+    derivationArgs.env.npm_config_globalconfig = "${./pi/.npmrc}";
+  };
 in
 {
-  # The npm lock pins the agent helpers and Vite+ to one Node runtime.
+  # A fixed path. Pi's settings would keep an entry for every old store path.
+  xdg.dataFile."pi-extensions".source = "${piExtensions}/node_modules";
+
   home = {
+    # Node runs the npm tools from mise.
     packages = [
       # keep-sorted start
-      cli
-      nodejs
+      pkgs.nodejs_26
       pkgsUnstable.opencode
       # keep-sorted end
     ];
-    # Give Pi stable paths even as the locked npm package versions change.
     file = {
-      "${piModules}".source = "${cli}/lib/node_modules";
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
+      ".pi/agent/claude-bridge.json".text = builtins.toJSON {
+        provider = {
+          pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+          systemPromptPreset = false;
+        };
+      };
+      # pstack adds this whole file to every system prompt, so keep notes about it here.
+      # Its `pi models:` line is needed because pstack has no model table for claude-bridge
+      # and would fall back to anthropic.
+      ".pi/agent/pstack-models.md".source = ../home/.pi/agent/pstack-models.md;
     };
   };
 
@@ -34,12 +48,14 @@ in
       context = ../home/.pi/agent/AGENTS.md;
       mutableSettings = true;
       settings = {
-        defaultProvider = "openai-codex";
-        defaultModel = "gpt-6.2-sol";
-        packages = [
-          "${piDir}/pi-lens"
-          "${piDir}/@christophesamueldhp/pistatusline"
-        ];
+        defaultProvider = "claude-bridge";
+        defaultModel = "claude-sonnet-5-6";
+        defaultThinkingLevel = "xhigh";
+        packages = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
+          builtins.attrNames (lib.importJSON ./pi/package.json).dependencies
+        );
+        extensions = [ "${pstack}/pi/index.ts" ];
+        skills = [ "${pstack}/skills" ];
       };
     };
 
@@ -52,6 +68,11 @@ in
         model = "gpt-6.2-astra";
         model_reasoning_effort = "xhigh";
       };
+    };
+
+    claude-code = {
+      enable = true;
+      package = pkgsUnstable.claude-code;
     };
   };
 }

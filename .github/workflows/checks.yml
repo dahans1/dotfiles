@@ -17,6 +17,12 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check --no-update-lock-file --print-build-logs
+      - name: Check duplicate code
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}/home/.config/mise
+        run: >-
+          nix develop --no-update-lock-file --command
+          mise exec npm:jscpd -- prek run --all-files jscpd jscpd-nix
       - name: Check OpenTofu
         env:
           GITHUB_TOKEN: ${{ github.token }}

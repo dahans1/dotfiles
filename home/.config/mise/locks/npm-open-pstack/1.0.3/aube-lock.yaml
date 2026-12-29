@@ -1,0 +1,24 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      open-pstack:
+        specifier: 1.0.3
+        version: 1.0.3
+
+packages:
+
+  open-pstack@1.0.3:
+    resolution: {integrity: sha512-ff3aUMedWFdynwTk/HQGmAeinJb6s37MZpa/XiQ+Eg/2DrOTQ197gGqZP2inK2w8Q0W/v7hgSnsER0LIuG0wWw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+snapshots:
+
+  open-pstack@1.0.3: {}

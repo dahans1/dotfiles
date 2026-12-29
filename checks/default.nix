@@ -1,4 +1,9 @@
-{ inputs, ... }:
+{
+  inputs,
+  lib,
+  profiles,
+  ...
+}:
 
 {
   imports = [
@@ -8,7 +13,37 @@
 
   perSystem =
     { config, pkgs, ... }:
+    let
+      username = "check";
+      linuxHome = profiles.linux {
+        inherit username;
+        homeDirectory = "/home/${username}";
+      };
+      # Force evaluation of the profile without building or activating it.
+      evalProfile = package: builtins.seq package.drvPath pkgs.emptyFile;
+      jscpdHooks = [
+        "jscpd"
+        "jscpd-nix"
+      ];
+    in
     {
+      checks =
+        lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          linux = evalProfile linuxHome.activationPackage;
+          wsl = evalProfile (profiles.wsl username).config.system.build.toplevel;
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          darwin = evalProfile (profiles.mac username).system;
+        }
+        // {
+          # mise installs jscpd, which a Nix build can't do. CI runs it separately.
+          pre-commit = lib.mkForce (
+            config.pre-commit.settings.run.overrideAttrs {
+              SKIP = lib.concatStringsSep "," jscpdHooks;
+            }
+          );
+        };
+
       treefmt = {
         projectRootFile = "flake.nix";
         # The pre-commit flake check already runs treefmt on all tracked files.
@@ -45,18 +80,6 @@
           settings.edit = false;
         };
         editorconfig-checker.enable = true;
-        jscpd = {
-          enable = true;
-          entry = "${pkgs.callPackage ./jscpd.nix { }}/jscpd";
-          # Compare staged code with unchanged files too.
-          pass_filenames = false;
-          args = [
-            "--min-tokens=30"
-            "--ignore=**/package-lock.json,**/*.lock"
-            "--exit-code=1"
-            "."
-          ];
-        };
         luacheck.enable = true;
         nixf-diagnose.enable = true;
         # Plugin and provider downloads need network access outside the Nix sandbox.
@@ -72,10 +95,26 @@
         statix.enable = true;
         treefmt.enable = true;
         typos.enable = true;
-      };
+      }
+      # jscpd-nix also catches Nix that differs only in its strings. That setting
+      # would flag ordinary JSON, so it gets its own pass.
+      // lib.genAttrs jscpdHooks (name: {
+        enable = true;
+        entry = "jscpd";
+        pass_filenames = false;
+        args = [
+          "--config=checks/${name}.json"
+          "--exit-code=1"
+          "."
+        ];
+      });
 
       devShells.default = pkgs.mkShellNoCC {
-        packages = [ pkgs.nixfmt ] ++ config.pre-commit.settings.enabledPackages;
+        packages = [
+          pkgs.mise
+          pkgs.nixfmt
+        ]
+        ++ config.pre-commit.settings.enabledPackages;
         inherit (config.pre-commit) shellHook;
       };
     };

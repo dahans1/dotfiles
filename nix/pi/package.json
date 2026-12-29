@@ -1,0 +1,13 @@
+{
+  "name": "pi-extensions",
+  "private": true,
+  "dependencies": {
+    "@christophesamueldhp/pistatusline": "0.1.5",
+    "@ldelossa/pi-ide": "0.7.0",
+    "@nicknisi/pi-codesearch": "0.3.17",
+    "@saifymatteo/pi-x-ide": "1.25.3",
+    "pi-claude-bridge": "0.13.4",
+    "pi-lens": "4.9.0",
+    "pi-web-access": "0.49.0"
+  }
+}
