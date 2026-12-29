@@ -139,6 +139,38 @@
         "type": "github"
       }
     },
+    "homebrew-cask": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798498355,
+        "narHash": "sha256-yKL46JPEbHaNUCLMyvcfGGxb13zNHGqvTB4qkMa0hxc=",
+        "owner": "Homebrew",
+        "repo": "homebrew-cask",
+        "rev": "8414b66bd047267cda18c8dd30456b34bca6f320",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Homebrew",
+        "repo": "homebrew-cask",
+        "type": "github"
+      }
+    },
+    "homebrew-core": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798506532,
+        "narHash": "sha256-aBHThrFwUU24UgH6Y9XeKJm9PNPm2vB80Z9xE+iy8f4=",
+        "owner": "Homebrew",
+        "repo": "homebrew-core",
+        "rev": "0455871f50dfb39564204c2928cb7e4913626400",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Homebrew",
+        "repo": "homebrew-core",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -320,6 +352,8 @@
         "git-hooks": "git-hooks",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",
+        "homebrew-cask": "homebrew-cask",
+        "homebrew-core": "homebrew-core",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixos-wsl": "nixos-wsl",

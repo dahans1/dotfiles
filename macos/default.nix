@@ -5,7 +5,7 @@
 }:
 username:
 inputs.nix-darwin.lib.darwinSystem {
-  specialArgs = { inherit username; };
+  specialArgs = { inherit inputs username; };
   modules = [
     ./configuration.nix
     inputs.nix-homebrew.darwinModules.nix-homebrew
