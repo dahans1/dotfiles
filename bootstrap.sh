@@ -15,7 +15,7 @@ if [[ ! "$checkout" -ef "$dotfiles" ]]; then
 fi
 
 if ! command -v nix >/dev/null; then
-  curl -fsSL https://install.determinate.systems/nix | sh -s -- install
+  curl -fsSL https://install.determinate.systems/nix/tag/v3.25.0 | sh -s -- install
   # shellcheck source=/dev/null
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 fi
