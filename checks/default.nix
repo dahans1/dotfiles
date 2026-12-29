@@ -9,6 +9,7 @@
   imports = [
     inputs.treefmt-nix.flakeModule
     inputs.git-hooks.flakeModule
+    ./opentofu.nix
   ];
 
   perSystem =
@@ -25,6 +26,10 @@
         "jscpd"
         "jscpd-nix"
       ];
+      # These need mise or the network, which a Nix build lacks. CI runs them.
+      ciHooks =
+        jscpdHooks
+        ++ lib.filter (lib.hasPrefix "opentofu-") (lib.attrNames config.pre-commit.settings.hooks);
     in
     {
       checks =
@@ -36,10 +41,9 @@
           darwin = evalProfile (profiles.mac username).system;
         }
         // {
-          # mise installs jscpd, which a Nix build can't do. CI runs it separately.
           pre-commit = lib.mkForce (
             config.pre-commit.settings.run.overrideAttrs {
-              SKIP = lib.concatStringsSep "," jscpdHooks;
+              SKIP = lib.concatStringsSep "," ciHooks;
             }
           );
         };
@@ -82,15 +86,6 @@
         editorconfig-checker.enable = true;
         luacheck.enable = true;
         nixf-diagnose.enable = true;
-        # Plugin and provider downloads need network access outside the Nix sandbox.
-        opentofu = {
-          enable = true;
-          package = pkgs.mise;
-          entry = "${pkgs.mise}/bin/mise -C infra run check";
-          files = "^infra/";
-          pass_filenames = false;
-          stages = [ "pre-push" ];
-        };
         shellcheck.enable = true;
         statix.enable = true;
         treefmt.enable = true;

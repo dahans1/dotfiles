@@ -28,4 +28,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MISE_CEILING_PATHS: ${{ github.workspace }}
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/infra
-        run: nix develop --no-update-lock-file --command mise -C infra run check
+        run: >-
+          nix develop --no-update-lock-file --command
+          prek run --all-files --hook-stage manual

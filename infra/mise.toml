@@ -8,14 +8,3 @@ tflint = "0.66.0"
 
 [env]
 TFLINT_CONFIG_FILE = "{{config_root}}/.tflint.hcl"
-
-[tasks.check]
-description = "Check block order, formatting, lint rules and the OpenTofu configuration"
-run = [
-  "tfsortplus --check --diff --recursive",
-  "tofu fmt -check -diff -recursive",
-  "tflint --init",
-  "tflint --chdir=github",
-  "tofu -chdir=github init -backend=false -input=false -lockfile=readonly",
-  "tofu -chdir=github validate",
-]
