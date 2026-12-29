@@ -8,8 +8,8 @@ resource "github_repository" "dotfiles" {
   description = "Reproducible development environment for macOS, Linux, and WSL. Declaratively managed with Nix, Home Manager, and nix-darwin."
 
   has_issues   = true
-  has_projects = true
-  has_wiki     = true
+  has_projects = false
+  has_wiki     = false
 
   allow_squash_merge          = true
   allow_merge_commit          = false
