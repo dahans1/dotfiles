@@ -10,8 +10,8 @@ let
   piExtensions = pkgs.importNpmLock.buildNodeModules {
     npmRoot = ./pi;
     nodejs = pkgs.nodejs_26;
-    # Matches .npmrc, which this builder does not read.
-    derivationArgs.npmFlags = [ "--legacy-peer-deps" ];
+    # The builder ignores the .npmrc next to package.json.
+    derivationArgs.env.npm_config_globalconfig = "${./pi/.npmrc}";
   };
 in
 {
