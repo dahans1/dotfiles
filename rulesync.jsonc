@@ -9,15 +9,16 @@
   "delete": false,
   "preserveUnownedMcpServers": true,
   "preserveUnownedSkills": true,
+  // Renovate moves each commit along the branch in its comment.
   "sources": [
     {
-      "source": "upstash/context7",
+      "source": "upstash/context7@927e4d467e5872c940a6425d4a061998942f517d", // master
       "skills": [
         "context7-mcp"
       ]
     },
     {
-      "source": "anthropics/skills",
+      "source": "anthropics/skills@719bc4d770751e89b8937629f83a2f87bcdef070", // main
       "skills": [
         "skill-creator"
       ]

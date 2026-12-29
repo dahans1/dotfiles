@@ -31,7 +31,7 @@ Review the [client targets](../rulesync.jsonc) and [MCP servers](mcp.jsonc) firs
 
 ```sh
 cd ~/.dotfiles
-rulesync install --frozen
+rulesync install
 rulesync generate --dry-run
 ```
 
@@ -44,7 +44,7 @@ rulesync generate --check
 
 ## Share a change
 
-- **Skills** — Use the [Rulesync installer](https://rulesync.dyoshikawa.com/guide/declarative-sources) and commit [the source list](../rulesync.jsonc) and [lockfile](../rulesync.lock) together.
+- **Skills** — Add the repository to [the source list](../rulesync.jsonc). Pin it to a commit and name the branch in a comment, so Renovate can [update it](../renovate.json).
 - **MCP servers** — Edit [mcp.jsonc](mcp.jsonc) directly. To bring in a server added through Pi, run `rulesync import --global --targets pi --features mcp` before generating. Review the resulting `~/.rulesync/mcp.jsonc` privately. It can contain literal tokens. Copy only the intended entry and replace secrets with environment references.
 
 Preview and apply the changes again. Changes made directly in a client stay local until you import them or edit the shared files.

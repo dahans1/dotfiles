@@ -60,6 +60,18 @@
       ],
       "depNameTemplate": "DeterminateSystems/nix-installer",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Agent skills",
+      "managerFilePatterns": [
+        "/^rulesync\\.jsonc$/"
+      ],
+      "matchStrings": [
+        "\"source\": \"(?<depName>[^@\"]+)@(?<currentDigest>[a-f0-9]{40})\", // (?<currentValue>\\S+)"
+      ],
+      "packageNameTemplate": "https://github.com/{{depName}}",
+      "datasourceTemplate": "git-refs"
     }
   ],
   "customDatasources": {
