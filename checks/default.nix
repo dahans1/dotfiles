@@ -36,7 +36,7 @@
           darwin = evalProfile (profiles.mac username).system;
         }
         // {
-          # jscpd comes from mise, which a Nix build can't see. CI runs it separately.
+          # mise installs jscpd, which a Nix build can't do. CI runs it separately.
           pre-commit = lib.mkForce (
             config.pre-commit.settings.run.overrideAttrs {
               SKIP = lib.concatStringsSep "," jscpdHooks;
@@ -101,7 +101,11 @@
       });
 
       devShells.default = pkgs.mkShellNoCC {
-        packages = [ pkgs.nixfmt ] ++ config.pre-commit.settings.enabledPackages;
+        packages = [
+          pkgs.mise
+          pkgs.nixfmt
+        ]
+        ++ config.pre-commit.settings.enabledPackages;
         inherit (config.pre-commit) shellHook;
       };
     };
