@@ -15,10 +15,10 @@ backend = "npm:open-pstack"
 specifiers = ["1.0.3"]
 
 [[tools."npm:rulesync"]]
-version = "50.0.0"
-aube = { path = "locks/npm-rulesync/50.0.0", digest = "sha256:76297989e12612ec877a511759ee7618bfc6eab764eec6456f5a60fb8cd899f0" }
+version = "57.0.0"
+aube = { path = "locks/npm-rulesync/57.0.0", digest = "sha256:d6bee48018c88d876bebc1cc92fa376b870d4d2908f688943937f548e9b7d560" }
 backend = "npm:rulesync"
-specifiers = ["50.0.0"]
+specifiers = ["57.0.0"]
 
 [[tools."npm:varlock"]]
 version = "1.26.0"
