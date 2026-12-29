@@ -20,6 +20,6 @@ jobs:
       - name: Check OpenTofu
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          MISE_CEILING_PATHS: ${{ github.workspace }}/infra
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/infra/github
-        run: nix develop --no-update-lock-file --command mise -C infra/github run check
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/infra
+        run: nix develop --no-update-lock-file --command mise -C infra run check

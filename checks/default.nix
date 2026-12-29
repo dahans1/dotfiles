@@ -63,8 +63,8 @@
         opentofu = {
           enable = true;
           package = pkgs.mise;
-          entry = "${pkgs.mise}/bin/mise -C infra/github run check";
-          files = "^infra/github/";
+          entry = "${pkgs.mise}/bin/mise -C infra run check";
+          files = "^infra/";
           pass_filenames = false;
           stages = [ "pre-push" ];
         };
