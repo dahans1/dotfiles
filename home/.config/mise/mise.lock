@@ -3,10 +3,10 @@
 lockfile_version = 3
 
 [[tools."npm:jscpd"]]
-version = "5.4.4"
-aube = { path = "locks/npm-jscpd/5.4.4", digest = "sha256:06b46d1d1930c11adbd58b50794c2d3274910bfaaa803f8ca38b3c5fb873e2ff" }
+version = "5.5.0"
+aube = { path = "locks/npm-jscpd/5.5.0", digest = "sha256:ce1be70c4ecbc877af2cbaff66dc1f338af937258b436d4e8712495c7e707ab5" }
 backend = "npm:jscpd"
-specifiers = ["5.4.4"]
+specifiers = ["5.5.0"]
 
 [[tools."npm:open-pstack"]]
 version = "1.0.2"
