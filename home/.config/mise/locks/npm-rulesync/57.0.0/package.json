@@ -2,6 +2,6 @@
   "name": "mise-npm-install",
   "private": true,
   "dependencies": {
-    "rulesync": "50.0.0"
+    "rulesync": "57.0.0"
   }
 }
