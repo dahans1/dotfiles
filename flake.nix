@@ -33,6 +33,15 @@
     };
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    # These pin the cask versions. nix-homebrew needs both to skip the live API.
+    homebrew-core = {
+      url = "github:Homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:Homebrew/homebrew-cask";
+      flake = false;
+    };
 
     hermes-agent = {
       url = "github:NousResearch/hermes-agent/v1.1.2";
