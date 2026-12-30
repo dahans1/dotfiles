@@ -9,24 +9,13 @@ permissions:
 
 jobs:
   pr-size:
-    # The operator adds `large-pr` to skip the limit.
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'large-pr') }}
-    runs-on: ubuntu-latest
-    steps:
-      # Keep PR files out of the worktree. The action would obey a
-      # .pr-size.json that the PR adds.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          sparse-checkout: /.gitattributes
-          sparse-checkout-cone-mode: false
-      - uses: cteic/foundry/packages/pr-size@61a9058ef2476f1c9b5a63f604d0bb1e2dd85f71 # @cteic/pr-size@2.0.0
-        env:
-          # Read linguist-generated from the base branch, not from the PR.
-          GIT_ATTR_SOURCE: ${{ github.event.pull_request.base.sha }}
-        with:
-          max-lines: 300
-          warn-at: 0.67 # 201 lines
-          max-files: 9999 # The action has no way to turn this limit off.
-          exclude: .gitattributes
+    # Both SHAs must match. Renovate would update only `uses`, so there is no
+    # version comment, which makes it skip this line.
+    uses: >-
+      Comfy-Org/github-workflows/.github/workflows/pr-size.yml@fca84a617daab47db86cbbe9eb36e8c1504f497e
+    with:
+      workflows_ref: fca84a617daab47db86cbbe9eb36e8c1504f497e
+      max_lines: 300
+      # The operator adds this label to skip the limit.
+      bypass_label: large-pr
+      comment: false # Comments need a GitHub App.
