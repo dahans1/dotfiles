@@ -9,7 +9,32 @@ permissions:
   contents: read
 
 jobs:
+  pr-size:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      # Keep PR files out of the worktree. The action would obey a
+      # .pr-size.json that the PR adds.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: /.gitattributes
+          sparse-checkout-cone-mode: false
+      - uses: cteic/foundry/packages/pr-size@61a9058ef2476f1c9b5a63f604d0bb1e2dd85f71 # @cteic/pr-size@2.0.0
+        env:
+          # Read linguist-generated from the base branch, not from the PR.
+          GIT_ATTR_SOURCE: ${{ github.event.pull_request.base.sha }}
+        with:
+          max-lines: 300
+          warn-at: 0.67 # 201 lines
+          max-files: 9999 # The action has no way to turn this limit off.
+          exclude: .gitattributes
+
   checks:
+    # GitHub treats a skipped required check as passing.
+    if: ${{ !cancelled() }}
+    needs: pr-size
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,3 +56,7 @@ jobs:
         run: >-
           nix develop --no-update-lock-file --command
           prek run --all-files --hook-stage manual
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: pr-size
+          jobs: ${{ toJSON(needs) }}
