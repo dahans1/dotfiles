@@ -18,6 +18,10 @@ in
   # Leave the hostname to WSL so it follows the Windows computer name.
   networking.hostName = "";
 
+  # WSL cannot follow the Windows time zone here, because it looks for the zone
+  # files in /usr/share/zoneinfo.
+  time.timeZone = "America/New_York";
+
   programs.nix-ld.enable = true;
   wsl = {
     enable = true;
