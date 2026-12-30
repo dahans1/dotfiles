@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read # list the changed files
 
 jobs:
   checks:
@@ -16,8 +17,29 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      - run: nix flake check --no-update-lock-file --print-build-logs
+      # `nix` is true unless every changed file is one the flake never reads.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name == 'pull_request'
+        id: changes
+        with:
+          predicate-quantifier: every
+          filters: |
+            nix:
+              - '!.github/**'
+              - '!infra/**'
+              - '!*.md'
+              - '!LICENSE'
+              - '!renovate.json'
+      # The linters are a flake check too, so they always run.
+      - name: Lint
+        run: >-
+          nix build --no-link --no-update-lock-file --print-build-logs
+          .#checks.x86_64-linux.pre-commit
+      - name: Check the flake
+        if: github.event_name == 'push' || steps.changes.outputs.nix == 'true'
+        run: nix flake check --no-update-lock-file --print-build-logs
       - name: Evaluate all systems
+        if: github.event_name == 'push' || steps.changes.outputs.nix == 'true'
         run: nix flake check --all-systems --no-build --no-update-lock-file
       - name: Check duplicate code
         env:
