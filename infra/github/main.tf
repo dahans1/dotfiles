@@ -13,7 +13,8 @@ resource "github_repository" "dotfiles" {
 
   allow_squash_merge          = true
   allow_merge_commit          = false
-  allow_rebase_merge          = true # For "Update with rebase". The main ruleset only allows squash.
+  allow_rebase_merge          = false
+  allow_update_branch         = false
   delete_branch_on_merge      = true
   squash_merge_commit_title   = "PR_TITLE"
   squash_merge_commit_message = "PR_BODY"
@@ -70,7 +71,7 @@ resource "github_repository_ruleset" "main" {
     }
 
     required_status_checks {
-      strict_required_status_checks_policy = true
+      strict_required_status_checks_policy = false # true shows "Update branch", which offers a merge commit.
 
       required_check {
         context        = "checks"
