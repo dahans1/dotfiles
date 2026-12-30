@@ -26,25 +26,6 @@ resource "github_repository" "dotfiles" {
   }
 }
 
-resource "github_repository_ruleset" "feature_branches" {
-  repository = github_repository.dotfiles.name
-  name       = "Linear feature branches"
-
-  target      = "branch"
-  enforcement = "active"
-
-  conditions {
-    ref_name {
-      include = ["~ALL"]
-      exclude = ["~DEFAULT_BRANCH"]
-    }
-  }
-
-  rules {
-    required_linear_history = true
-  }
-}
-
 resource "github_repository_ruleset" "main" {
   repository = github_repository.dotfiles.name
   name       = "Protect main"
@@ -70,7 +51,7 @@ resource "github_repository_ruleset" "main" {
     }
 
     required_status_checks {
-      strict_required_status_checks_policy = true
+      strict_required_status_checks_policy = false # true brings back "Update branch".
 
       required_check {
         context        = "checks"
