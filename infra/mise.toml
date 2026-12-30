@@ -3,7 +3,7 @@ locked = true
 
 [tools]
 "github:thespags/tfsortplus" = "0.0.4"
-opentofu = "1.13.11"
+opentofu = "1.13.13"
 tflint = "0.66.0"
 
 [env]
