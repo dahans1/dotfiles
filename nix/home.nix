@@ -23,9 +23,7 @@ in
   };
 
   imports = [
-    ./fonts.nix
     ./nixd.nix
-    ./shell.nix
   ];
 
   assertions = [
