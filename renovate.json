@@ -34,6 +34,21 @@
         "custom.winget"
       ],
       "groupName": "windows apps"
+    },
+    {
+      "description": "Automerge patches of the linters that CI runs on the update PR",
+      "matchManagers": [
+        "mise"
+      ],
+      "matchDepNames": [
+        "npm:jscpd",
+        "tflint"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
     }
   ],
   "customManagers": [
