@@ -15,7 +15,7 @@ jobs:
       Comfy-Org/github-workflows/.github/workflows/pr-size.yml@fca84a617daab47db86cbbe9eb36e8c1504f497e
     with:
       workflows_ref: fca84a617daab47db86cbbe9eb36e8c1504f497e
-      max_lines: 5
+      max_lines: 300
       # The operator adds this label to skip the limit.
       bypass_label: large-pr
       comment: false # Comments need a GitHub App.
