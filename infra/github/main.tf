@@ -14,6 +14,7 @@ resource "github_repository" "dotfiles" {
   allow_squash_merge          = true
   allow_merge_commit          = false
   allow_rebase_merge          = false
+  allow_update_branch         = false
   delete_branch_on_merge      = true
   squash_merge_commit_title   = "PR_TITLE"
   squash_merge_commit_message = "PR_BODY"
@@ -22,6 +23,25 @@ resource "github_repository" "dotfiles" {
 
   lifecycle {
     prevent_destroy = true
+  }
+}
+
+resource "github_repository_ruleset" "feature_branches" {
+  repository = github_repository.dotfiles.name
+  name       = "Linear feature branches"
+
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~ALL"]
+      exclude = ["~DEFAULT_BRANCH"]
+    }
+  }
+
+  rules {
+    required_linear_history = true
   }
 }
 
@@ -34,7 +54,7 @@ resource "github_repository_ruleset" "main" {
 
   conditions {
     ref_name {
-      include = ["refs/heads/main"]
+      include = ["~DEFAULT_BRANCH"]
       exclude = []
     }
   }
