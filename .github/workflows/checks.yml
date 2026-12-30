@@ -16,6 +16,10 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    # Every `run` step executes inside the flake's development shell.
+    defaults:
+      run:
+        shell: nix develop --no-update-lock-file --command bash -e {0}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,18 +32,12 @@ jobs:
       - name: Check duplicate code
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}/home/.config/mise
-        run: >-
-          nix develop --no-update-lock-file --command
-          mise exec npm:jscpd -- prek run --all-files jscpd jscpd-nix
+        run: mise exec npm:jscpd -- prek run --all-files jscpd jscpd-nix
       - name: Run network hooks
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MISE_CEILING_PATHS: ${{ github.workspace }}
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/infra
-        run: >-
-          nix develop --no-update-lock-file --command
-          prek run --all-files --hook-stage manual
+        run: prek run --all-files --hook-stage manual
       - name: Scan for secrets
-        run: >-
-          nix develop --no-update-lock-file --command
-          betterleaks git --redact --verbose
+        run: betterleaks git --redact --verbose
