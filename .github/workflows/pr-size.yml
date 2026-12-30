@@ -26,7 +26,7 @@ jobs:
           # Read linguist-generated from the base branch, not from the PR.
           GIT_ATTR_SOURCE: ${{ github.event.pull_request.base.sha }}
         with:
-          max-lines: 5
+          max-lines: 300
           warn-at: 0.67 # 201 lines
           max-files: 9999 # The action has no way to turn this limit off.
           exclude: .gitattributes
