@@ -6,7 +6,9 @@ Check that `rulesync` and [Varlock](https://varlock.dev/) are on your path. Swit
 
 ## Skill scope
 
-Rulesync shares Context7 and [Anthropic's skill creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) across repositories. Codex also ships a skill named `skill-creator`. To select Anthropic's version explicitly, reference `~/.agents/skills/skill-creator/SKILL.md`.
+Rulesync shares Context7, [Anthropic's skill creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) and [Obsidian's CLI skill](https://github.com/obsidianmd/obsidian-skills) across repositories. Codex also ships a skill named `skill-creator`. To select Anthropic's version explicitly, reference `~/.agents/skills/skill-creator/SKILL.md`.
+
+The Obsidian skill needs the [command line interface](https://help.obsidian.md/cli) turned on in Obsidian's general settings.
 
 The [Nix skills](../.agents/skills/) belong to this repository. Their [evaluation suite](../evals/) runs separately from Rulesync and CI.
 
