@@ -17,19 +17,21 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      # `nix` is 'false' only on a pull request whose files the flake never reads.
+      # List every path the flake reads. A pull request that changes none of
+      # them skips the evaluation, so a missing path only fails later, on main.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         if: github.event_name == 'pull_request'
         id: changes
         with:
-          predicate-quantifier: every
           filters: |
             nix:
-              - '!.github/**'
-              - '!infra/**'
-              - '!*.md'
-              - '!LICENSE'
-              - '!renovate.json'
+              - '**/*.nix'
+              - flake.lock
+              - 'home/**'
+              - 'macos/**'
+              - 'nix/**'
+              - 'nixos/**'
+              - 'windows/**'
       # The linters are a flake check too, so run them alone when skipping it.
       - name: Lint
         if: steps.changes.outputs.nix == 'false'
