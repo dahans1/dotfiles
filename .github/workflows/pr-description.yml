@@ -1,0 +1,26 @@
+name: PR description
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  description:
+    # Renovate writes its own descriptions.
+    if: github.event.pull_request.user.login != 'renovate[bot]'
+    strategy:
+      fail-fast: false
+      matrix:
+        # The headings in ../pull_request_template.md.
+        heading: [Summary, Affected platforms, Manual testing, Migration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: JJ/github-pr-contains-action@53e1c48596a5dd1d6887247d9146e82ca55e4047 # releases/v14.3.0
+        with:
+          github-token: ${{ github.token }}
+          allowEmpty: false
+          bodyContains: "## ${{ matrix.heading }}"
+          # A leftover template comment, or a heading with nothing under it.
+          bodyDoesNotContain: '<!--|## .{1,}\s{0,}## |## .{1,}\s{0,}$'
