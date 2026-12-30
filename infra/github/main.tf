@@ -56,6 +56,11 @@ resource "github_repository_ruleset" "main" {
         context        = "checks"
         integration_id = 15368 # GitHub Actions
       }
+
+      required_check {
+        context        = "pr-title"
+        integration_id = 15368 # GitHub Actions
+      }
     }
   }
 }
