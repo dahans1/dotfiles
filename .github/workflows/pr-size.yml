@@ -5,17 +5,27 @@ on:
     types: [opened, reopened, synchronize, labeled, unlabeled]
 
 permissions:
-  contents: read
+  pull-requests: write # The action labels the pull request.
 
 jobs:
   pr-size:
-    # Both SHAs must match. Renovate would update only `uses`, so there is no
-    # version comment, which makes it skip this line.
-    uses: >-
-      Comfy-Org/github-workflows/.github/workflows/pr-size.yml@fca84a617daab47db86cbbe9eb36e8c1504f497e
-    with:
-      workflows_ref: fca84a617daab47db86cbbe9eb36e8c1504f497e
-      max_lines: 300
-      # The operator adds this label to skip the limit.
-      bypass_label: large-pr
-      comment: false # Comments need a GitHub App.
+    # The operator adds `large-pr` to skip the limit.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'large-pr') }}
+    runs-on: ubuntu-latest
+    steps:
+      # Renovate needs the version on the same line.
+      # yamllint disable-line rule:line-length
+      - uses: CodelyTV/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1.12.0
+        with:
+          # Each size starts at the previous maximum, so 301 lines is size/xl.
+          m_max_size: 201
+          l_max_size: 301
+          fail_if_xl: true
+          message_if_xl: ""
+          # Keep in sync with .gitattributes, which the action cannot read:
+          # https://github.com/CodelyTV/pr-size-labeler/issues/122
+          files_to_ignore: >-
+            */.terraform.lock.hcl
+            */mise/locks/*
+            */package-lock.json
+            *.lock
