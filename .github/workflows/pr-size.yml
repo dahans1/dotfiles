@@ -18,8 +18,10 @@ jobs:
       - uses: CodelyTV/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1.12.0
         with:
           # Each size starts at the previous maximum, so 301 lines is size/xl.
-          m_max_size: 201
-          l_max_size: 301
+          xs_max_size: 2
+          s_max_size: 3
+          m_max_size: 4
+          l_max_size: 5
           fail_if_xl: true
           message_if_xl: ""
           # Keep in sync with .gitattributes, which the action cannot read:
