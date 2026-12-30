@@ -18,15 +18,15 @@ jobs:
           requireScope: true
           scopes: |
             agents
-            checks
+            apps
             deps
-            editors
-            fonts
+            deps-dev
             git
             github
             linux
             macos
             nix
-            shell
+            sys
+            terminal
             windows
             wsl
