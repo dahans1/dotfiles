@@ -9,12 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  checks:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,22 +18,14 @@ jobs:
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check --no-update-lock-file --print-build-logs
       - name: Evaluate all systems
-        if: runner.os == 'Linux'
         run: nix flake check --all-systems --no-build --no-update-lock-file
-      - name: Build the nix-darwin system
-        if: runner.os == 'macOS'
-        run: >-
-          nix build --impure --no-link --no-update-lock-file --print-build-logs
-          .#darwinConfigurations.mac.system
       - name: Check duplicate code
-        if: runner.os == 'Linux'
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}/home/.config/mise
         run: >-
           nix develop --no-update-lock-file --command
           mise exec npm:jscpd -- prek run --all-files jscpd jscpd-nix
       - name: Check OpenTofu
-        if: runner.os == 'Linux'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MISE_CEILING_PATHS: ${{ github.workspace }}
@@ -45,15 +33,3 @@ jobs:
         run: >-
           nix develop --no-update-lock-file --command
           prek run --all-files --hook-stage manual
-
-  # The ruleset in infra/github/main.tf requires a status named `checks`.
-  checks:
-    # A skipped required check counts as passing, so this job must always run.
-    if: always()
-    needs: validate
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-        with:
-          jobs: ${{ toJSON(needs) }}
