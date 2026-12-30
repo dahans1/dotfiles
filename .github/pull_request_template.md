@@ -12,7 +12,7 @@
 
 ## Manual testing
 
-<!-- Only what CI cannot check, such as the machines you rebuilt. Say what you did not test. -->
+<!-- How you saw this change work end to end, on its own, beyond what CI checks. Say what you did not test. -->
 
 ## Migration
 
