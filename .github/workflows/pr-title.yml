@@ -16,3 +16,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         with:
           requireScope: true
+          scopes: |
+            agents
+            checks
+            deps
+            editors
+            fonts
+            git
+            github
+            linux
+            macos
+            nix
+            shell
+            windows
+            wsl
