@@ -90,6 +90,7 @@
         statix.enable = true;
         treefmt.enable = true;
         typos.enable = true;
+        zizmor.enable = true;
       }
       # jscpd-nix also catches Nix that differs only in its strings. That setting
       # would flag ordinary JSON, so it gets its own pass.

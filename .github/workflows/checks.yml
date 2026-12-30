@@ -31,3 +31,10 @@ jobs:
         run: >-
           nix develop --no-update-lock-file --command
           prek run --all-files --hook-stage manual
+      # The flake check is offline. This run adds zizmor's online audits.
+      - name: Audit workflows
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          nix develop --no-update-lock-file --command
+          prek run --all-files zizmor
