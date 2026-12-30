@@ -1,0 +1,31 @@
+name: PR size
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  pull-requests: write # The action labels the pull request.
+
+jobs:
+  pr-size:
+    # The operator adds `large-pr` to skip the limit.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'large-pr') }}
+    runs-on: ubuntu-latest
+    steps:
+      # Renovate needs the version on the same line.
+      # yamllint disable-line rule:line-length
+      - uses: CodelyTV/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1.12.0
+        with:
+          # Each size starts at the previous maximum, so 301 lines is size/xl.
+          m_max_size: 201
+          l_max_size: 301
+          fail_if_xl: true
+          message_if_xl: ""
+          # Keep in sync with .gitattributes, which the action cannot read:
+          # https://github.com/CodelyTV/pr-size-labeler/issues/122
+          files_to_ignore: >-
+            */.terraform.lock.hcl
+            */mise/locks/*
+            */package-lock.json
+            *.lock
