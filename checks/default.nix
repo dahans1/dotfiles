@@ -107,6 +107,7 @@
 
       devShells.default = pkgs.mkShellNoCC {
         packages = [
+          pkgs.betterleaks
           pkgs.mise
           pkgs.nixfmt
         ]

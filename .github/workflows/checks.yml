@@ -14,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # The secret scan reads the whole history.
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - run: nix flake check --no-update-lock-file --print-build-logs
@@ -31,6 +32,10 @@ jobs:
         run: >-
           nix develop --no-update-lock-file --command
           prek run --all-files --hook-stage manual
+      - name: Scan for secrets
+        run: >-
+          nix develop --no-update-lock-file --command
+          betterleaks git --redact --verbose
       # The flake check is offline. This run adds zizmor's online audits.
       - name: Audit workflows
         env:
