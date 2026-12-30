@@ -5,7 +5,7 @@ plugin "terraform" {
 
 plugin "style-guide" {
   enabled   = true
-  version   = "0.3.0"
+  version   = "0.3.1"
   source    = "github.com/miztch/tflint-ruleset-style-guide"
   signature = "attestation"
 }
