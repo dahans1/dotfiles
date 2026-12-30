@@ -32,18 +32,16 @@ jobs:
               - 'nix/**'
               - 'nixos/**'
               - 'windows/**'
-      # The linters are a flake check too, so run them alone when skipping it.
+      # The linters are a flake check too. The full check reuses this result.
       - name: Lint
-        if: steps.changes.outputs.nix == 'false'
         run: >-
           nix build --no-link --no-update-lock-file --print-build-logs
           .#checks.x86_64-linux.pre-commit
       - name: Check the flake
-        if: steps.changes.outputs.nix != 'false'
-        run: nix flake check --no-update-lock-file --print-build-logs
-      - name: Evaluate all systems
-        if: steps.changes.outputs.nix != 'false'
-        run: nix flake check --all-systems --no-build --no-update-lock-file
+        if: steps.changes.outputs.nix != 'false' # empty on a push to main
+        run: |
+          nix flake check --no-update-lock-file --print-build-logs
+          nix flake check --all-systems --no-build --no-update-lock-file
       - name: Check duplicate code
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}/home/.config/mise
