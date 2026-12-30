@@ -10,7 +10,8 @@ inputs.nixpkgs-linux.lib.nixosSystem {
     inputs.home-manager.nixosModules.home-manager
     homeManagerModule
     ./wsl.nix
-    ({ pkgs, ... }: {
+    inputs.self.modules.nixos.wsl
+    {
       nixpkgs.hostPlatform = system;
       nixpkgs.config.allowUnfree = true;
       nix.settings.experimental-features = [
@@ -20,12 +21,10 @@ inputs.nixpkgs-linux.lib.nixosSystem {
       system.stateVersion = "26.11";
 
       wsl.defaultUser = username;
-      programs.zsh.enable = true;
-      users.users.${username}.shell = pkgs.zsh;
       home-manager.users.${username}.imports = [
         ./home.nix
         inputs.self.modules.homeManager.wsl
       ];
-    })
+    }
   ];
 }

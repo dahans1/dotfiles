@@ -9,6 +9,7 @@
     inputs.flake-parts.flakeModules.modules
     ./agents
     ./git
+    ./shell
   ];
 
   # Every host gets `base`.
