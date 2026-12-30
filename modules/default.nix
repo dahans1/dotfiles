@@ -7,6 +7,7 @@
 {
   imports = [
     inputs.flake-parts.flakeModules.modules
+    ./agents
     ./git
   ];
 

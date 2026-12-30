@@ -23,7 +23,6 @@ in
   };
 
   imports = [
-    ./agents.nix
     ./fonts.nix
     ./nixd.nix
     ./shell.nix
