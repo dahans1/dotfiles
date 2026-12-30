@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       rulesync:
-        specifier: 57.0.0
-        version: 57.0.0
+        specifier: 59.0.0
+        version: 59.0.0
 
 packages:
 
@@ -44,8 +44,8 @@ packages:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
 
-  rulesync@57.0.0:
-    resolution: {integrity: sha512-uRkngN3RWzo8YT3xcCpQG3czmgSGBQnaUTMg7Rse4gPGNwHcmmnp5eoBGDpnMZy/rBnQsDHaphaMakvv1O9f1w==}
+  rulesync@59.0.0:
+    resolution: {integrity: sha512-n9KyuZSM91Uwg7RtvZmbqLlVFBgt2eHHgmV1fXpqEdJOCMXzeb3c62MoX5y5L57QYKHD7/Eo5QPWeCHUNSLfLQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
 
@@ -85,7 +85,7 @@ snapshots:
 
   readdirp@5.1.1: {}
 
-  rulesync@57.0.0:
+  rulesync@59.0.0:
     dependencies:
       chokidar: 6.0.1
       commander: 15.1.0
