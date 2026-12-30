@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+# A new push cancels the PR's older run. Each push to main gets its own group.
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
