@@ -38,9 +38,8 @@ jobs:
               - '**/*.nix'
               - flake.lock
               - 'home/**'
-              - 'macos/**'
+              - 'hosts/**'
               - 'modules/**'
-              - 'nixos/**'
               - 'windows/**'
       # The linters are a flake check too. The full check reuses this result.
       - name: Lint
