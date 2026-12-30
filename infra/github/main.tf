@@ -71,7 +71,7 @@ resource "github_repository_ruleset" "main" {
     }
 
     required_status_checks {
-      strict_required_status_checks_policy = false # true shows "Update branch", which offers a merge commit.
+      strict_required_status_checks_policy = true
 
       required_check {
         context        = "checks"
