@@ -109,6 +109,7 @@
             extraSpecialArgs = mkHomeArgs linux;
             modules = [
               ./nix/home.nix
+              inputs.self.modules.homeManager.linux
               { home = account; }
               { home.packages = linuxApps; }
             ];
@@ -128,7 +129,10 @@
         linux
         darwin
       ];
-      imports = [ ./checks ];
+      imports = [
+        ./checks
+        ./modules
+      ];
       _module.args = { inherit profiles; };
 
       perSystem =

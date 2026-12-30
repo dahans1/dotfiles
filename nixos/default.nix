@@ -22,7 +22,10 @@ inputs.nixpkgs-linux.lib.nixosSystem {
       wsl.defaultUser = username;
       programs.zsh.enable = true;
       users.users.${username}.shell = pkgs.zsh;
-      home-manager.users.${username} = import ./home.nix;
+      home-manager.users.${username}.imports = [
+        ./home.nix
+        inputs.self.modules.homeManager.wsl
+      ];
     })
   ];
 }

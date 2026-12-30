@@ -11,7 +11,4 @@
     ];
     sessionVariables.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
   };
-
-  # The Windows SSH agent keeps keys across restarts. A Linux agent loses them.
-  programs.git.settings.core.sshCommand = "ssh.exe";
 }
