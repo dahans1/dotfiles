@@ -7,20 +7,36 @@ on:
 permissions: {}
 
 jobs:
-  description:
+  headings:
     # Renovate writes its own descriptions.
     if: github.event.pull_request.user.login != 'renovate[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      list: ${{ steps.template.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: template
+        run: |
+          list=$(grep '^## ' .github/pull_request_template.md |
+            jq -Rnc '[inputs]')
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  description:
+    needs: headings
     strategy:
       fail-fast: false
       matrix:
-        # The headings in ../pull_request_template.md.
-        heading: [Summary, Affected platforms, Manual testing, Migration]
+        heading: ${{ fromJSON(needs.headings.outputs.list) }}
     runs-on: ubuntu-latest
     steps:
       - uses: JJ/github-pr-contains-action@53e1c48596a5dd1d6887247d9146e82ca55e4047 # releases/v14.3.0
         with:
           github-token: ${{ github.token }}
           allowEmpty: false
-          bodyContains: "## ${{ matrix.heading }}"
+          bodyContains: ${{ matrix.heading }}
           # A leftover template comment, or a heading with nothing under it.
           bodyDoesNotContain: '<!--|## .{1,}\s{0,}## |## .{1,}\s{0,}$'
