@@ -2,14 +2,14 @@
 
 My development environment for **macOS, Linux, and WSL**, built from [one Nix flake](flake.nix). [Home Manager](https://nix-community.github.io/home-manager/) keeps my shell, Git, and editor settings consistent across machines.
 
-[Shared profile](nix/home.nix) · [Shared apps](modules/apps/default.nix) · [Config files](home/) · [MIT license](LICENSE)
+[Shared profile](modules/base/default.nix) · [Shared apps](modules/apps/default.nix) · [Config files](home/) · [MIT license](LICENSE)
 
 ## What gets managed
 
 | Platform | Architecture | Scope |
 | --- | --- | --- |
 | [macOS](macos/) | Apple silicon | System, home, and apps through [nix-darwin](https://github.com/nix-darwin/nix-darwin) and Homebrew |
-| [Linux](nix/home.nix) | x86-64 | Home and apps through Home Manager |
+| [Linux](modules/base/default.nix) | x86-64 | Home and apps through Home Manager |
 | [NixOS on WSL](nixos/) | x86-64 | System and home through [NixOS-WSL](https://nix-community.github.io/NixOS-WSL/install.html) |
 | [Windows](windows/) | x86-64 | Apps and settings through WinGet and chezmoi, applied from NixOS on WSL |
 
