@@ -29,6 +29,7 @@
       # These need mise or the network, which a Nix build lacks. CI runs them.
       ciHooks =
         jscpdHooks
+        ++ [ "zizmor" ]
         ++ lib.filter (lib.hasPrefix "opentofu-") (lib.attrNames config.pre-commit.settings.hooks);
     in
     {
@@ -90,7 +91,13 @@
         statix.enable = true;
         treefmt.enable = true;
         typos.enable = true;
-        zizmor.enable = true;
+        zizmor = {
+          enable = true;
+          stages = [
+            "pre-commit"
+            "manual"
+          ];
+        };
       }
       # jscpd-nix also catches Nix that differs only in its strings. That setting
       # would flag ordinary JSON, so it gets its own pass.

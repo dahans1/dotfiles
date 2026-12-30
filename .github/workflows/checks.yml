@@ -24,7 +24,7 @@ jobs:
         run: >-
           nix develop --no-update-lock-file --command
           mise exec npm:jscpd -- prek run --all-files jscpd jscpd-nix
-      - name: Check OpenTofu
+      - name: Run network hooks
         env:
           GITHUB_TOKEN: ${{ github.token }}
           MISE_CEILING_PATHS: ${{ github.workspace }}
@@ -36,10 +36,3 @@ jobs:
         run: >-
           nix develop --no-update-lock-file --command
           betterleaks git --redact --verbose
-      # The flake check is offline. This run adds zizmor's online audits.
-      - name: Audit workflows
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: >-
-          nix develop --no-update-lock-file --command
-          prek run --all-files --verbose zizmor
