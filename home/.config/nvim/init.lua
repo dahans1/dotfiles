@@ -1,1 +1,2 @@
 -- Add personal Neovim settings here.
+-- Temporary: prove the evaluation runs.
