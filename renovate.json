@@ -34,6 +34,17 @@
         "custom.winget"
       ],
       "groupName": "windows apps"
+    },
+    {
+      "description": "Automerge patches. WinGet has no release dates, so the age limit would hold its updates forever.",
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "matchDatasources": [
+        "!custom.winget"
+      ],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
     }
   ],
   "customManagers": [
