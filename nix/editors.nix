@@ -15,6 +15,7 @@
   programs.zed-editor = {
     enable = true;
     package = null;
+    userSettings.format_on_save = "on";
     extensions = [
       # keep-sorted start
       "csharp"
