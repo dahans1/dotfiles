@@ -26,25 +26,6 @@ resource "github_repository" "dotfiles" {
   }
 }
 
-resource "github_repository_ruleset" "all_branches" {
-  repository = github_repository.dotfiles.name
-  name       = "Linear history"
-
-  target      = "branch"
-  enforcement = "active"
-
-  conditions {
-    ref_name {
-      include = ["~ALL"]
-      exclude = []
-    }
-  }
-
-  rules {
-    required_linear_history = true
-  }
-}
-
 resource "github_repository_ruleset" "main" {
   repository = github_repository.dotfiles.name
   name       = "Protect main"
