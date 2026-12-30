@@ -46,7 +46,6 @@ resource "github_repository_ruleset" "main" {
     required_linear_history = true
 
     pull_request {
-      allowed_merge_methods             = ["squash"]
       required_approving_review_count   = 0
       required_review_thread_resolution = true
     }
