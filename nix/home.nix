@@ -58,5 +58,3 @@ in
     ];
   };
 }
-
-# temporary: prove the Nix steps run
