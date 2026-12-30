@@ -36,16 +36,12 @@
       "groupName": "windows apps"
     },
     {
-      "description": "Automerge patches of the linters that CI runs on the update PR",
-      "matchManagers": [
-        "mise"
-      ],
-      "matchDepNames": [
-        "npm:jscpd",
-        "tflint"
-      ],
+      "description": "Automerge patches. WinGet has no release dates, so the age limit would hold its updates forever.",
       "matchUpdateTypes": [
         "patch"
+      ],
+      "matchDatasources": [
+        "!custom.winget"
       ],
       "automerge": true,
       "minimumReleaseAge": "3 days"
