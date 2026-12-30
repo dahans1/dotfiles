@@ -10,8 +10,3 @@ Do not use for: refactoring, debugging, or reviewing code that does not depend o
 3. `query-docs` with the selected library ID and what to look up in the library's documentation (not single words), scoped to a single concept. If the question spans multiple distinct concepts (e.g. routing and auth and caching), make a separate `query-docs` call per concept with the same library ID, unless the question is about how the concepts interact — combined queries dilute ranking and return shallow results for each topic
 4. Answer using the fetched docs
 <!-- context7 -->
-
-# Obsidian daily notes
-
-- Keep them short. Use a `###` heading, one line of context, then `- [ ]` tasks.
-- Add to an existing note. Never overwrite it.
