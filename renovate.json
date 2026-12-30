@@ -52,10 +52,10 @@
       "customType": "regex",
       "description": "WinGet packages",
       "managerFilePatterns": [
-        "/^windows/default\\.nix$/"
+        "/^modules/.+\\.nix$/"
       ],
       "matchStrings": [
-        "\"(?<depName>[\\w-]+(?:\\.[\\w-]+)+)\" = \"(?<currentValue>[^\"]+)\";"
+        "winget\\.\"(?<depName>[\\w-]+(?:\\.[\\w-]+)+)\" = \"(?<currentValue>[^\"]+)\";"
       ],
       "datasourceTemplate": "custom.winget",
       "versioningTemplate": "loose"

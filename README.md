@@ -2,7 +2,7 @@
 
 My development environment for **macOS, Linux, and WSL**, built from [one Nix flake](flake.nix). [Home Manager](https://nix-community.github.io/home-manager/) keeps my shell, Git, and editor settings consistent across machines.
 
-[Shared profile](nix/home.nix) · [Shared apps](nix/apps.nix) · [Config files](home/) · [MIT license](LICENSE)
+[Shared profile](nix/home.nix) · [Shared apps](modules/apps/default.nix) · [Config files](home/) · [MIT license](LICENSE)
 
 ## What gets managed
 

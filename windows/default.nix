@@ -1,28 +1,10 @@
 {
+  config,
+  inputs,
   lib,
-  pkgs,
-  self,
+  ...
 }:
 let
-  # Renovate updates these versions. Apps that update themselves can be newer.
-  shared = lib.attrVals (import ../nix/apps.nix) {
-    # keep-sorted start
-    discord.winget."Discord.Discord" = "1.0.9275";
-    docker-desktop.winget."Docker.DockerDesktop" = "4.103.0";
-    hermes-desktop.msstore."9PMXK8CZC7KR" = null; # The Store picks the version.
-    linear.winget."LinearOrbit.Linear" = "1.32.10";
-    obsidian.winget."Obsidian.Obsidian" = "1.16.2";
-    # keep-sorted end
-  };
-  windowsOnly.winget = {
-    # keep-sorted start
-    "DEVCOM.JetBrainsMonoNerdFont" = "3.3.0";
-    "wez.wezterm" = "20240203-110809-5046fc22";
-    "ZedIndustries.Zed" = "1.33.0";
-    # keep-sorted end
-  };
-  packages = lib.foldl' lib.recursiveUpdate windowsOnly shared;
-
   # WinGet matches these against `winget source export`.
   sources = {
     msstore = {
@@ -36,31 +18,44 @@ let
       Type = "Microsoft.PreIndexed.Package";
     };
   };
-  # Only an import file can give each package its own version.
-  manifest = pkgs.writeText "winget.json" (
-    builtins.toJSON {
-      "$schema" = "https://aka.ms/winget-packages.schema.2.0.json";
-      Sources = lib.mapAttrsToList (Name: versions: {
-        SourceDetails = sources.${Name} // {
-          inherit Name;
-        };
-        Packages = lib.mapAttrsToList (
-          PackageIdentifier: Version:
-          { inherit PackageIdentifier; } // lib.optionalAttrs (Version != null) { inherit Version; }
-        ) versions;
-      }) packages;
-    }
-  );
 in
-pkgs.writeShellApplication {
-  name = "windows-switch";
-  runtimeInputs = [ pkgs.chezmoi ];
-  text = ''
-    profile=$(powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("UserProfile")' | tr -d '\r')
-    profile=$(wslpath "''${profile:?}")
+{
+  options.windows.packages = lib.mkOption {
+    type = with lib.types; attrsOf (attrsOf (nullOr str));
+    description = "App versions by WinGet source and ID. Renovate updates them. Apps that update themselves can be newer.";
+  };
 
-    # Overwrite manual edits instead of asking.
-    chezmoi apply --force --source ${self}/windows/chezmoi --destination "$profile"
-    winget.exe import --import-file "$(wslpath -w ${manifest})"
-  '';
+  config.perSystem =
+    { pkgs, system, ... }:
+    let
+      # Only an import file can give each package its own version.
+      manifest = pkgs.writeText "winget.json" (
+        builtins.toJSON {
+          "$schema" = "https://aka.ms/winget-packages.schema.2.0.json";
+          Sources = lib.mapAttrsToList (Name: versions: {
+            SourceDetails = sources.${Name} // {
+              inherit Name;
+            };
+            Packages = lib.mapAttrsToList (
+              PackageIdentifier: Version:
+              { inherit PackageIdentifier; } // lib.optionalAttrs (Version != null) { inherit Version; }
+            ) versions;
+          }) config.windows.packages;
+        }
+      );
+    in
+    lib.mkIf (system == "x86_64-linux") {
+      packages.windows = pkgs.writeShellApplication {
+        name = "windows-switch";
+        runtimeInputs = [ pkgs.chezmoi ];
+        text = ''
+          profile=$(powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("UserProfile")' | tr -d '\r')
+          profile=$(wslpath "''${profile:?}")
+
+          # Overwrite manual edits instead of asking.
+          chezmoi apply --force --source ${inputs.self}/windows/chezmoi --destination "$profile"
+          winget.exe import --import-file "$(wslpath -w ${manifest})"
+        '';
+      };
+    };
 }

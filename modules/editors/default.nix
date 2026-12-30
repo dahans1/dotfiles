@@ -68,4 +68,6 @@
         environment.systemPackages = [ zed ];
       };
   };
+
+  windows.packages.winget."ZedIndustries.Zed" = "1.33.0";
 }

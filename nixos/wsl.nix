@@ -18,7 +18,6 @@ in
   programs.nix-ld.enable = true;
   wsl = {
     enable = true;
-    docker-desktop.enable = true;
     startMenuLaunchers = true;
     useWindowsDriver = true;
   };
