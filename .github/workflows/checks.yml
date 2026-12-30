@@ -42,4 +42,4 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: >-
           nix develop --no-update-lock-file --command
-          prek run --all-files zizmor
+          prek run --all-files --verbose zizmor
