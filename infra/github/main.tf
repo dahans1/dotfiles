@@ -51,7 +51,7 @@ resource "github_repository_ruleset" "main" {
     }
 
     required_status_checks {
-      strict_required_status_checks_policy = false # true brings back "Update branch".
+      strict_required_status_checks_policy = false
 
       required_check {
         context        = "checks"
