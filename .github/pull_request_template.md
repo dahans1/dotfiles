@@ -10,9 +10,9 @@
 - [ ] Windows
 - [ ] Platform-independent
 
-## Validation
+## Manual testing
 
-<!-- Commands you ran and their results. Say what you did not test. -->
+<!-- Only what CI cannot check, such as the machines you rebuilt. Say what you did not test. -->
 
 ## Migration
 
