@@ -8,6 +8,9 @@
   ],
   "timezone": "America/New_York",
   "prConcurrentLimit": 3,
+  "constraints": {
+    "mise": "2026.10.17"
+  },
   "nix": {
     "enabled": true
   },
