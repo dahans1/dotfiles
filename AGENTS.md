@@ -10,7 +10,7 @@ A request for a feature or a follow-up requirement does not authorize a workarou
 
 # Temporary patches
 
-Put an assertion next to every patch that waits for an upstream fix. It must fail once `flake.lock` contains the fix, and its message must say what to remove.
+Put an assertion next to every patch that waits for an upstream fix. It must fail once the version we pin contains the fix, and its message must say what to remove.
 
 # Pull requests
 

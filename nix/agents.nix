@@ -7,6 +7,7 @@
 }:
 let
   pstack = "${config.xdg.dataHome}/mise/installs/npm-open-pstack/global/node_modules/open-pstack/plugin";
+  piDependencies = (lib.importJSON ./pi/package.json).dependencies;
   piExtensions = pkgs.importNpmLock.buildNodeModules {
     npmRoot = ./pi;
     nodejs = pkgs.nodejs_26;
@@ -15,6 +16,14 @@ let
   };
 in
 {
+  # https://github.com/apmantza/pi-lens/issues/6647
+  assertions = [
+    {
+      assertion = lib.versionOlder piDependencies.pi-lens "4.9.1";
+      message = "pi-lens ${piDependencies.pi-lens} skips the generated files in .gitattributes. Remove .pi-lens.json and this assertion.";
+    }
+  ];
+
   # A fixed path. Pi's settings would keep an entry for every old store path.
   xdg.dataFile."pi-extensions".source = "${piExtensions}/node_modules";
 
@@ -52,7 +61,7 @@ in
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
         packages = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
-          builtins.attrNames (lib.importJSON ./pi/package.json).dependencies
+          builtins.attrNames piDependencies
         );
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
