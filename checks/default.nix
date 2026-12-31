@@ -96,6 +96,11 @@
         statix.enable = true;
         treefmt.enable = true;
         typos.enable = true;
+        varlock-scan = {
+          enable = true;
+          entry = "varlock scan";
+          stages = [ "pre-push" ];
+        };
         zizmor = {
           enable = true;
           stages = [
