@@ -23,7 +23,13 @@ If you already have a local key, skip this step. Otherwise, enter it at the prom
 )
 ```
 
-Open a new Zsh session to load the [launch functions](../home/.config/varlock/agents/shell.sh). They pass the key to the agent processes. Keep the encrypted file local and use only environment references in Git.
+Keep the encrypted file local and use only environment references in Git. Open a fresh Zsh session to load the [launch functions](../home/.config/varlock/agents/shell.sh), then restart any running `codex` or `pi` from it.
+
+The `codex` and `pi` functions give the agent a placeholder instead of the Context7 key. A [Varlock proxy](https://varlock.dev/guides/proxy/) substitutes the key only in the `Authorization` header of requests to `https://mcp.context7.com/mcp`. The `opencode` function still passes the key directly, because OpenCode's shared background service keeps running after the proxy stops.
+
+The proxy is not a sandbox. The agents can still read your files and inherit other shell variables. Commands that they start also inherit the proxy and certificate settings.
+
+Each proxy stops when its agent exits, so a `codex app-server daemon` started through the function loses its network access. Varlock also rejects a nested proxy. To start Codex or Pi from inside the other, run the executable directly, for example `command codex`. Start OpenCode from a normal shell, because its background service would inherit the proxy.
 
 ## Apply the shared configuration
 
