@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # nix-ld's default libraries do not include the Windows NVML driver.
   nvidiaSmi = pkgs.writeShellScriptBin "nvidia-smi" ''
@@ -33,8 +38,17 @@ in
     extraBin = [
       { src = "${pkgs.coreutils}/bin/uname"; }
       { src = "${pkgs.coreutils}/bin/cp"; }
+      # Docker Desktop checks its backend socket with this.
+      # https://github.com/nix-community/NixOS-WSL/pull/1140
+      { src = "${pkgs.coreutils}/bin/test"; }
     ];
   };
+  assertions = [
+    {
+      assertion = lib.count (bin: bin.name == "test") config.wsl.extraBin == 1;
+      message = "NixOS-WSL now provides /bin/test. Remove ours and this assertion.";
+    }
+  ];
 
   environment = {
     # Prefer the wrapper to WSL's copy on the inherited PATH.

@@ -8,6 +8,10 @@ Explain what you checked, what the closest supported option would leave out, and
 
 A request for a feature or a follow-up requirement does not authorize a workaround. If the user already approved the specific exception, stay within that scope.
 
+# Temporary patches
+
+Put an assertion next to every patch that waits for an upstream fix. It must fail once the version we pin contains the fix, and its message must say what to remove.
+
 # Pull requests
 
 Write every pull request description from `.github/pull_request_template.md` and delete the template's HTML comments. Do this also when you pass the body through `gh pr create --body` or an API, because neither reads the template. This format replaces the pull request format of any other tool or skill.
