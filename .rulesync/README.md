@@ -23,7 +23,11 @@ If you already have a local key, skip this step. Otherwise, enter it at the prom
 )
 ```
 
-Open a new Zsh session to load the [launch functions](../home/.config/varlock/agents/shell.sh). They pass the key to the agent processes. Keep the encrypted file local and use only environment references in Git.
+Keep the encrypted file local and use only environment references in Git. Open a new Zsh session to load the [launch functions](../home/.config/varlock/agents/shell.sh). If Pi is already running, restart it from that shell.
+
+The `pi` function gives Pi a placeholder instead of the Context7 key. [Varlock](https://varlock.dev/guides/proxy/) substitutes the key only in the `Authorization` header of requests to `https://mcp.context7.com/mcp`. The `codex` and `opencode` functions still pass the key directly.
+
+The proxy is not a sandbox. Pi can still read your files and inherit other shell variables. Commands started by Pi also inherit Varlock's proxy and certificate settings.
 
 ## Apply the shared configuration
 
