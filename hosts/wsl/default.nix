@@ -22,7 +22,7 @@ inputs.nixpkgs-linux.lib.nixosSystem {
 
       wsl.defaultUser = username;
       home-manager.users.${username}.imports = [
-        ./home.nix
+        ./development.nix
         inputs.self.modules.homeManager.wsl
       ];
     }

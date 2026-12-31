@@ -22,7 +22,7 @@ in
     ); then
       if [[ -n "$extraCasks" ]]; then
         printf >&2 'warning: Unmanaged Homebrew casks:\n%s\n' "$extraCasks"
-        echo >&2 'Consider adding them to homebrew.casks in macos/homebrew.nix.'
+        echo >&2 'Consider adding them to homebrew.casks in modules/apps/default.nix.'
       fi
     else
       echo >&2 'warning: Could not check installed Homebrew casks. Continuing activation.'

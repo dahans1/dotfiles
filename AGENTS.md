@@ -6,6 +6,8 @@ Each module is a flake-parts module that adds to `flake.modules.<class>.<name>`.
 
 Two kinds of file stay outside the modules. `home/` holds the raw config files, which Home Manager links or copies. `windows/chezmoi/` holds the Windows templates, because chezmoi reads one source folder.
 
+Settings that belong to one machine and to no feature go in `hosts/<host>/`.
+
 # Approval for custom logic
 
 Use supported configuration and documented APIs when they cover the request.
