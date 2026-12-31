@@ -39,6 +39,7 @@ jobs:
               - flake.lock
               - 'home/**'
               - 'macos/**'
+              - 'modules/**'
               - 'nix/**'
               - 'nixos/**'
               - 'windows/**'

@@ -4,7 +4,7 @@ Use [Anthropic’s skill-creator](../.rulesync/README.md#skill-scope) at `~/.age
 
 ## Compare three setups
 
-For each case and setup, unpack `git archive a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5` into a fresh anonymous directory. Copy the current [AGENTS.md](../AGENTS.md) into each checkout. Only `.agents/skills/` varies.
+For each case and setup, unpack `git archive a85e074a4ad2dd3b9eaaf2898cd2d3eba084b8b5` into a fresh anonymous directory. Copy the current [AGENTS.md](../AGENTS.md) into each checkout, without its Architecture section. The fixture predates those folders. Only `.agents/skills/` varies.
 
 - `with_skill` — Replace the fixture’s skill with the current `nix-package-integration` and `nix-profile-placement` directories.
 - `old_skill` — Keep the fixture’s `nix-dotfiles`.

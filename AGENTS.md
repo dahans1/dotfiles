@@ -1,3 +1,11 @@
+# Architecture
+
+This repository is a modular monolith: one flake, split by feature. A feature owns everything it needs on every platform in `modules/<feature>/`. Do not split a feature by platform.
+
+Each module is a flake-parts module that adds to `flake.modules.<class>.<name>`. The class is `homeManager`, `nixos` or `darwin`. The name is `base` for every host, or the one host that receives the setting: `linux`, `mac` or `wsl`. Write each setting inside a function, `_: { }` if it needs no arguments. Outside one, nixd finds no documentation for the option.
+
+Two kinds of file stay outside the modules. `home/` holds the raw config files, which Home Manager links or copies. `windows/chezmoi/` holds the Windows templates, because chezmoi reads one source folder.
+
 # Approval for custom logic
 
 Use supported configuration and documented APIs when they cover the request.

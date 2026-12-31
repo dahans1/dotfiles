@@ -25,7 +25,6 @@ in
   imports = [
     ./agents.nix
     ./fonts.nix
-    ./git.nix
     ./nixd.nix
     ./shell.nix
   ];
