@@ -26,13 +26,7 @@
       };
 
       home = {
-        # Node runs the npm tools from mise.
-        packages = [
-          # keep-sorted start
-          pkgs.nodejs_26
-          pkgsUnstable.opencode
-          # keep-sorted end
-        ];
+        packages = [ pkgsUnstable.opencode ];
         file = {
           ".pi/agent/pistatusline/settings.json".source = ../../home/.pi/agent/pistatusline/settings.json;
           ".pi/agent/claude-bridge.json".text = builtins.toJSON {
