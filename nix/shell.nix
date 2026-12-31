@@ -3,6 +3,7 @@
   dotfiles,
   lib,
   linkConfig,
+  pkgsUnstable,
   ...
 }:
 {
@@ -27,7 +28,10 @@
   ];
 
   programs = {
-    mise.enable = true;
+    mise = {
+      enable = true;
+      package = pkgsUnstable.mise;
+    };
 
     zsh = {
       enable = true;
