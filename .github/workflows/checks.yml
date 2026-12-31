@@ -26,11 +26,8 @@ jobs:
           fetch-depth: 0 # The secret scan reads the whole history.
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      # A pull request skips the flake check when these exact files already passed
-      # it. List every path the flake reads. A change to a missing one goes
-      # unnoticed until main, which always runs the check.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: passed
+        id: flake-check-passed
         with:
           path: ~/.flake-passed
           key: >-
@@ -43,7 +40,7 @@ jobs:
           nix build --no-link --no-update-lock-file --print-build-logs
           .#checks.x86_64-linux.pre-commit
       - name: Check the flake
-        if: github.event_name != 'pull_request' || steps.passed.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' || steps.flake-check-passed.outputs.cache-hit != 'true'
         run: |
           nix flake check --no-update-lock-file --print-build-logs
           nix flake check --all-systems --no-build --no-update-lock-file
