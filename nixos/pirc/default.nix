@@ -1,0 +1,123 @@
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.services.pirc;
+  relayAddress = "127.0.0.1:8443";
+
+  # Renovate updates each tag together with its checksum.
+  release =
+    tag: sha256: assetFor:
+    let
+      asset = assetFor (lib.removePrefix "v" tag);
+    in
+    pkgs.srcOnly {
+      name = asset;
+      stdenv = pkgs.stdenvNoCC;
+      src = pkgs.fetchurl {
+        url = "https://github.com/pirc-dev/pirc/releases/download/${tag}/${asset}.tar.gz";
+        inherit sha256;
+      };
+    };
+  relayFiles = release "v0.7.0" "a45f8d74806ea690de7078d6ca2841ac451a38befa7eb270bd6b2f1e95df1c2b" (
+    version: "pirc-relay-${version}-linux-amd64"
+  );
+  webFiles = release "v0.7.0" "89923c64db2766687350b20937b20e4e5b96d20b41e883e5c6d0e37a003c6128" (
+    version: "pirc-web-${version}"
+  );
+
+  # The services and the terminal run the same commands with the same settings.
+  relay = pkgs.writeShellApplication {
+    name = "pirc-relay";
+    runtimeEnv = {
+      PIRC_RELAY_DATA_DIR = "/var/lib/pirc/relay";
+      PIRC_RELAY_LISTEN = relayAddress;
+      PIRC_RELAY_PLAINTEXT = "true";
+    };
+    text = ''exec ${relayFiles}/pirc-relay "$@"'';
+  };
+  web = pkgs.writeShellApplication {
+    name = "pirc-web";
+    runtimeEnv = {
+      PIRC_WEB_DIR = "/var/lib/pirc/web";
+      PIRC_WEB_LISTEN = "127.0.0.1:7402";
+      PIRC_WEB_ORIGIN = "https://${cfg.hostname}";
+      PIRC_WEB_PLAINTEXT = "true";
+      PIRC_WEB_TRUSTED_PROXIES = "127.0.0.1";
+    };
+    text = ''exec ${lib.getExe pkgs.nodejs_24} ${webFiles}/pirc-web.mjs "$@"'';
+  };
+
+  serve = command: {
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = "${lib.getExe command} serve";
+      Restart = "on-failure";
+      RestartSec = 5;
+      User = "pirc";
+      StateDirectory = [
+        "pirc/relay"
+        "pirc/web"
+      ];
+      StateDirectoryMode = "0700";
+    };
+  };
+in
+{
+  options.services.pirc = {
+    enable = lib.mkEnableOption "PiRC, which controls Pi sessions from a browser";
+    hostname = lib.mkOption {
+      type = lib.types.str;
+      example = "machine.tailnet.ts.net";
+      description = "Name that browsers open the web app with. Passkeys only work for this name.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    users = {
+      users.pirc = {
+        isSystemUser = true;
+        group = "pirc";
+      };
+      groups.pirc = { };
+    };
+
+    systemd.services = {
+      pirc-relay = lib.recursiveUpdate (serve relay) {
+        # Ready once it answers, so the web app can register right away.
+        serviceConfig.ExecStartPost = "${lib.getExe pkgs.curl} --silent --fail --retry 10 --retry-connrefused --retry-delay 1 http://${relayAddress}/healthz";
+      };
+      pirc-web = serve web // {
+        after = [ "pirc-relay.service" ];
+        path = [
+          relay
+          web
+        ];
+        # Register the web app with the relay on its first start.
+        preStart = ''
+          if [ ! -e /var/lib/pirc/web/web.json ]; then
+            token=$(pirc-relay add-client --url "" --label web)
+            pirc-web enrol ws://${relayAddress} "$token"
+          fi
+        '';
+      };
+    };
+
+    environment = {
+      systemPackages = [
+        relay
+        web
+      ];
+      sessionVariables = {
+        # Pi sessions connect here and wait for approval in the web app.
+        PIRC_RELAY = "ws://${relayAddress}";
+        # PiRC's background helper crashes Pi when the user service manager is
+        # down. Without it, each session connects by itself.
+        PIRC_PIRCD = "0";
+      };
+    };
+  };
+}
