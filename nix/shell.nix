@@ -1,6 +1,5 @@
 {
   config,
-  dotfiles,
   lib,
   linkConfig,
   ...
@@ -22,7 +21,6 @@
     "mise/config.toml"
     # Outside the store, so `mise lock` can update it.
     "mise/mise.lock"
-    "varlock/agents/.env.schema"
     "wezterm/wezterm.lua"
   ];
 
@@ -35,9 +33,6 @@
       autosuggestion.enable = true;
       # commands turn green when valid
       syntaxHighlighting.enable = true;
-      initContent = ''
-        source "${dotfiles}/home/.config/varlock/agents/shell.sh"
-      '';
       shellAliases = {
         ".." = "cd ..";
 
