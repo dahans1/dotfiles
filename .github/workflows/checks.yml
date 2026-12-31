@@ -12,7 +12,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read # list the changed files
 
 jobs:
   checks:
@@ -27,31 +26,25 @@ jobs:
           fetch-depth: 0 # The secret scan reads the whole history.
           persist-credentials: false
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      # List every path the flake reads. A pull request that changes none of
-      # them skips the evaluation, so a missing path only fails later, on main.
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        if: github.event_name == 'pull_request'
-        id: changes
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: flake-check-passed
         with:
-          filters: |
-            nix:
-              - '**/*.nix'
-              - flake.lock
-              - 'home/**'
-              - 'macos/**'
-              - 'nix/**'
-              - 'nixos/**'
-              - 'windows/**'
+          path: ~/.flake-passed
+          key: >-
+            flake-${{ hashFiles('**/*.nix', 'flake.lock', 'home/**', 'macos/**',
+            'nix/**', 'nixos/**', 'windows/**', '!**/README.md',
+            '.github/workflows/checks.yml') }}
       # The linters are a flake check too. The full check reuses this result.
       - name: Lint
         run: >-
           nix build --no-link --no-update-lock-file --print-build-logs
           .#checks.x86_64-linux.pre-commit
       - name: Check the flake
-        if: steps.changes.outputs.nix != 'false' # empty on a push to main
+        if: github.event_name != 'pull_request' || steps.flake-check-passed.outputs.cache-hit != 'true'
         run: |
           nix flake check --no-update-lock-file --print-build-logs
           nix flake check --all-systems --no-build --no-update-lock-file
+          touch ~/.flake-passed
       - name: Check duplicate code
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}/home/.config/mise
