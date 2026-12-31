@@ -1,11 +1,12 @@
 {
   perSystem =
-    { lib, pkgs, ... }:
+    { lib, inputs', ... }:
     let
-      # mise supplies the tools pinned in infra/mise.toml.
+      # mise supplies the tools pinned in infra/mise.toml. It comes from unstable
+      # until stable has 2026.11.10, which leaves a locked mise.lock alone.
       hook = command: {
         enable = true;
-        entry = "${lib.getExe pkgs.mise} -C infra exec -- ${command}";
+        entry = "${lib.getExe inputs'.nixpkgs-unstable.legacyPackages.mise} -C infra exec -- ${command}";
         files = "^infra/";
         pass_filenames = false;
         # CI selects these hooks by running the manual stage.

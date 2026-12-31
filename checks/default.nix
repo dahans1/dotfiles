@@ -13,7 +13,12 @@
   ];
 
   perSystem =
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      inputs',
+      ...
+    }:
     let
       username = "check";
       linuxHome = profiles.linux {
@@ -115,7 +120,7 @@
       devShells.default = pkgs.mkShellNoCC {
         packages = [
           pkgs.betterleaks
-          pkgs.mise
+          inputs'.nixpkgs-unstable.legacyPackages.mise
           pkgs.nixfmt
         ]
         ++ config.pre-commit.settings.enabledPackages;
