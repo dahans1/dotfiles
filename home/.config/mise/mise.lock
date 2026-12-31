@@ -28,6 +28,6 @@ specifiers = ["1.26.0"]
 
 [[tools."npm:vite-plus"]]
 version = "1.12.0"
-aube = { path = "locks/npm-vite-plus/1.12.0", digest = "sha256:4095cafff761cdd7daacbcf9d0399776bba5de51a24958de909e877487dfda14" }
+aube = { path = "locks/npm-vite-plus/1.12.0", digest = "sha256:a4bffeebc79dce401ed72cc11575ccedfc9ced8e65a701e0b062af23a9dd01b7" }
 backend = "npm:vite-plus"
 specifiers = ["1.12.0"]
