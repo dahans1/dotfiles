@@ -3,6 +3,7 @@
   dotfiles,
   lib,
   linkConfig,
+  pkgs,
   pkgsUnstable,
   ...
 }:
@@ -27,9 +28,17 @@
     "wezterm/wezterm.lua"
   ];
 
+  assertions = [
+    {
+      assertion = lib.versionOlder pkgs.mise.version "2026.11.10";
+      message = "Stable now has mise ${pkgs.mise.version}. Go back to pkgs.mise in nix/shell.nix and checks/, and remove this assertion.";
+    }
+  ];
+
   programs = {
     mise = {
       enable = true;
+      # Before 2026.11.10, mise drops keys it does not know from a locked mise.lock.
       package = pkgsUnstable.mise;
     };
 
