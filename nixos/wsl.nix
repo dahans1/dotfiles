@@ -46,7 +46,7 @@ in
   assertions = [
     {
       assertion = lib.count (bin: bin.name == "test") config.wsl.extraBin == 1;
-      message = "NixOS-WSL now provides /bin/test. Remove ours and this assertion from nixos/wsl.nix.";
+      message = "NixOS-WSL now provides /bin/test. Remove ours and this assertion.";
     }
   ];
 

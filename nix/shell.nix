@@ -31,7 +31,7 @@
   assertions = [
     {
       assertion = lib.versionOlder pkgs.mise.version "2026.11.10";
-      message = "Stable now has mise ${pkgs.mise.version}. Go back to pkgs.mise in nix/shell.nix and checks/, and remove this assertion.";
+      message = "Stable now has mise ${pkgs.mise.version}. Replace every use of mise from unstable, and remove this assertion.";
     }
   ];
 

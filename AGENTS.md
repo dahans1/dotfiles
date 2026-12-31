@@ -10,7 +10,7 @@ A request for a feature or a follow-up requirement does not authorize a workarou
 
 # Temporary patches
 
-Put an assertion next to every patch that waits for an upstream fix. It must fail once `flake.lock` contains the fix, and its message must say what to remove. `nixos/wsl.nix` has an example.
+Put an assertion next to every patch that waits for an upstream fix. It must fail once `flake.lock` contains the fix, and its message must say what to remove.
 
 # Pull requests
 
