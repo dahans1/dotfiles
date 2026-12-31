@@ -8,6 +8,7 @@ inputs.nix-darwin.lib.darwinSystem {
   specialArgs = { inherit inputs username; };
   modules = [
     ./configuration.nix
+    inputs.self.modules.darwin.mac
     inputs.nix-homebrew.darwinModules.nix-homebrew
     inputs.home-manager.darwinModules.home-manager
     homeManagerModule

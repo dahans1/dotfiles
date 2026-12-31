@@ -57,7 +57,6 @@ in
 
     casks = import ../nix/apps.nix ++ [
       # keep-sorted start
-      "ghostty"
       "google-chrome"
       "karabiner-elements"
       "keybase"

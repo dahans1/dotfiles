@@ -8,8 +8,10 @@
   imports = [
     inputs.flake-parts.flakeModules.modules
     ./agents
+    ./fonts
     ./git
     ./shell
+    ./terminals
   ];
 
   # Every host gets `base`.
