@@ -95,7 +95,6 @@
             pkgs = linuxPkgs;
             extraSpecialArgs = mkHomeArgs linux;
             modules = [
-              ./nix/home.nix
               inputs.self.modules.homeManager.linux
               { home = account; }
             ];

@@ -17,7 +17,6 @@ inputs.nix-darwin.lib.darwinSystem {
       users.users.${username}.home = "/Users/${username}";
       home-manager.sharedModules = [ ./home.nix ];
       home-manager.users.${username}.imports = [
-        ../nix/home.nix
         inputs.self.modules.homeManager.mac
       ];
     }

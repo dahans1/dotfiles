@@ -40,7 +40,6 @@ jobs:
               - 'home/**'
               - 'macos/**'
               - 'modules/**'
-              - 'nix/**'
               - 'nixos/**'
               - 'windows/**'
       # The linters are a flake check too. The full check reuses this result.

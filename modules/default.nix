@@ -9,6 +9,7 @@
     inputs.flake-parts.flakeModules.modules
     ./agents
     ./apps
+    ./base
     ./editors
     ./fonts
     ./git

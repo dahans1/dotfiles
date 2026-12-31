@@ -5,7 +5,7 @@ description: Decide which profiles should receive a Nix setting or module, or mo
 
 # Place a setting by its consumers
 
-Start with the requested hosts. Trace each relevant output in `flake.nix` through its imports and Home Manager modules. A file under `nix/` can have a single consumer. A Linux platform check alone cannot distinguish standalone Linux from WSL.
+Start with the requested hosts. Trace each relevant output in `flake.nix` through its imports and Home Manager modules. A module can have a single consumer. A Linux platform check alone cannot distinguish standalone Linux from WSL.
 
 - Put shared behavior in the narrowest existing module imported by the intended profiles. For a single host, use its existing system or home module according to which layer owns the setting.
 - When moving a module, follow its dependencies, overrides and generated files. Preserve import order where it affects merged lists. Leave unrelated settings and other hosts alone.
