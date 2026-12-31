@@ -36,6 +36,14 @@
       "groupName": "windows apps"
     },
     {
+      "description": "PiRC tests its relay, web app and extension only against the same release.",
+      "matchPackageNames": [
+        "pirc-extension",
+        "ghcr.io/pirc-dev/**"
+      ],
+      "groupName": "pirc"
+    },
+    {
       "description": "Automerge patches. WinGet has no release dates, so the age limit would hold its updates forever.",
       "matchUpdateTypes": [
         "patch"
