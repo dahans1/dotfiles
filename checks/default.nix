@@ -96,12 +96,10 @@
         statix.enable = true;
         treefmt.enable = true;
         typos.enable = true;
-        # Searches for the exact Context7 key in the checked-out copy of pushed files.
         varlock-scan = {
           enable = true;
+          entry = "varlock scan";
           stages = [ "pre-push" ];
-          # Unset, so an exported value cannot replace the stored key.
-          entry = ''bash -c 'unset CONTEXT7_API_KEY; exec varlock scan --path "$HOME/.config/varlock/agents/" "$@"' --'';
         };
         zizmor = {
           enable = true;
