@@ -22,10 +22,6 @@ in
       });
   };
 
-  imports = [
-    ./nixd.nix
-  ];
-
   assertions = [
     {
       assertion = duplicates == [ ];
@@ -37,7 +33,6 @@ in
 
   home = {
     stateVersion = "26.05";
-    sessionVariables.EDITOR = "nvim";
     packages = with pkgs; [
       # keep-sorted start
       btop
@@ -45,9 +40,6 @@ in
       curl
       pkgsUnstable.google-cloud-sdk
       jq
-      neovim
-      nixd
-      nixfmt
       pkgsUnstable.tenv
       unzip
       # keep-sorted end
