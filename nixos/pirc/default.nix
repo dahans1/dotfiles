@@ -63,6 +63,11 @@ let
         "pirc/web"
       ];
       StateDirectoryMode = "0700";
+      # Windows drives are writable by every user in WSL.
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+      NoNewPrivileges = true;
     };
   };
 in

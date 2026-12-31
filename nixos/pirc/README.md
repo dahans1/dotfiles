@@ -21,7 +21,7 @@
     sudo -u pirc pirc-web pair
     ```
 
-5. Open a new terminal and run Pi with `tmux new -s pi pi`, so it keeps going when you close the terminal. Approve this PC in the web app.
+5. Open a new terminal and run Pi with `tmux new -A -s pi pi`, so it keeps going when you close the terminal. The same command brings it back. Approve this PC in the web app.
 
 Anyone who pairs a browser can control every Pi session on this PC. To stop sharing, run this.
 
