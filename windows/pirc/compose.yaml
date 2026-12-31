@@ -1,0 +1,33 @@
+name: pirc
+
+services:
+  relay:
+    image: "ghcr.io/pirc-dev/pirc-relay:0.7.0@sha256:\
+      a1a4fd78e01b6e81ed752c430c61fd9ad3bc3741474a55969dbbe1fb87e56bef"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"
+    environment:
+      PIRC_RELAY_PLAINTEXT: "true"
+      PIRC_RELAY_CLOSED_TO_HOSTS: "true"
+      PIRC_RELAY_URL: ws://127.0.0.1:8443
+    volumes:
+      - relay:/data
+
+  web:
+    image: "ghcr.io/pirc-dev/pirc-web:0.7.0@sha256:\
+      69afe8dcb8c1d588a743991e977fd8314c7474afb2d4aabe395edb57da223ab9"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7402:7402"
+    environment:
+      PIRC_WEB_ORIGIN: https://${PIRC_DOMAIN:?set PIRC_DOMAIN in .env}
+      PIRC_WEB_PLAINTEXT: "true"
+    volumes:
+      - web:/data
+    depends_on:
+      - relay
+
+volumes:
+  relay:
+  web:

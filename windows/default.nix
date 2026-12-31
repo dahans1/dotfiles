@@ -17,6 +17,7 @@ let
   windowsOnly.winget = {
     # keep-sorted start
     "DEVCOM.JetBrainsMonoNerdFont" = "3.3.0";
+    "Tailscale.Tailscale" = "1.106.6";
     "wez.wezterm" = "20240203-110809-5046fc22";
     "ZedIndustries.Zed" = "1.33.0";
     # keep-sorted end

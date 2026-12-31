@@ -1,6 +1,7 @@
 # Local environment values
 .env.local
 .env.*.local
+/windows/pirc/.env
 
 # Rulesync restores third-party skills from the commits in rulesync.jsonc
 /.rulesync/skills/.curated/
