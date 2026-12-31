@@ -74,19 +74,6 @@
         system = linux;
         config.allowUnfree = true;
       };
-      # Nixpkgs has no Linux build of these shared apps.
-      notOnLinux = [
-        # keep-sorted start
-        "docker-desktop"
-        "linear"
-        # keep-sorted end
-      ];
-      linuxApps = lib.attrVals (lib.subtractLists notOnLinux (import ./nix/apps.nix)) (
-        linuxPkgs
-        // {
-          hermes-desktop = inputs.hermes-agent.packages.${linux}.desktop;
-        }
-      );
       mkHomeArgs = system: {
         pkgsUnstable = import inputs.nixpkgs-unstable {
           inherit system;
@@ -111,7 +98,6 @@
               ./nix/home.nix
               inputs.self.modules.homeManager.linux
               { home = account; }
-              { home.packages = linuxApps; }
             ];
           };
         wsl = import ./nixos {
@@ -132,6 +118,7 @@
       imports = [
         ./checks
         ./modules
+        ./windows
       ];
       _module.args = { inherit profiles; };
 
@@ -140,14 +127,7 @@
         lib.mkMerge [
           (lib.mkIf (system == linux) {
             _module.args.pkgs = linuxPkgs;
-            packages = {
-              inherit (inputs.home-manager.packages.${system}) home-manager;
-              windows = import ./windows {
-                inherit lib;
-                inherit (inputs) self;
-                pkgs = linuxPkgs;
-              };
-            };
+            packages = { inherit (inputs.home-manager.packages.${system}) home-manager; };
           })
           (lib.mkIf (system == darwin) {
             packages = { inherit (inputs.nix-darwin.packages.${system}) darwin-rebuild; };

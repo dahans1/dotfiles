@@ -16,4 +16,6 @@
       };
       home.packages = [ pkgs.nerd-fonts.${font.package} ];
     };
+
+  windows.packages.winget."DEVCOM.JetBrainsMonoNerdFont" = "3.3.0";
 }

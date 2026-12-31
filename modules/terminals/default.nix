@@ -28,4 +28,6 @@
 
     darwin.mac = _: { homebrew.casks = [ "ghostty" ]; };
   };
+
+  windows.packages.winget."wez.wezterm" = "20240203-110809-5046fc22";
 }

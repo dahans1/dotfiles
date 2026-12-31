@@ -55,13 +55,10 @@ in
     # prefer to keep all packages on Nix (home.packages, pinned by flake.lock).
     brews = [ ];
 
-    casks = import ../nix/apps.nix ++ [
+    casks = [
       # keep-sorted start
-      "google-chrome"
       "karabiner-elements"
-      "keybase"
       "linearmouse"
-      "slack"
       # keep-sorted end
     ];
   };

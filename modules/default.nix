@@ -8,6 +8,7 @@
   imports = [
     inputs.flake-parts.flakeModules.modules
     ./agents
+    ./apps
     ./editors
     ./fonts
     ./git
