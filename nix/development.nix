@@ -18,5 +18,4 @@ in
     ];
     sessionVariables.DOTNET_ROOT = "${dotnet}/share/dotnet";
   };
-  xdg.configFile."tmux/tmux.conf".source = ../home/.config/tmux/tmux.conf;
 }
