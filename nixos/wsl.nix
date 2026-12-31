@@ -33,6 +33,9 @@ in
     extraBin = [
       { src = "${pkgs.coreutils}/bin/uname"; }
       { src = "${pkgs.coreutils}/bin/cp"; }
+      # Docker Desktop checks its backend socket with this. Remove it once
+      # https://github.com/nix-community/NixOS-WSL/pull/1140 is in our input.
+      { src = "${pkgs.coreutils}/bin/test"; }
     ];
   };
 
