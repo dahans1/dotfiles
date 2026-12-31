@@ -1,6 +1,3 @@
-# Local environment values
-.env
-
 # Rulesync restores third-party skills from the commits in rulesync.jsonc
 /.rulesync/skills/.curated/
 /rulesync.lock
