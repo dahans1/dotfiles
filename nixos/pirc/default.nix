@@ -51,24 +51,17 @@ let
     text = ''exec ${lib.getExe pkgs.nodejs_24} ${webFiles}/pirc-web.mjs "$@"'';
   };
 
-  serve = command: {
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      ExecStart = "${lib.getExe command} serve";
-      Restart = "on-failure";
-      RestartSec = 5;
-      User = "pirc";
-      StateDirectory = [
-        "pirc/relay"
-        "pirc/web"
-      ];
-      StateDirectoryMode = "0700";
-      # Windows drives are writable by every user in WSL.
-      ProtectSystem = "strict";
-      ProtectHome = true;
-      PrivateTmp = true;
-      NoNewPrivileges = true;
-    };
+  serviceConfig = {
+    Restart = "on-failure";
+    RestartSec = 5;
+    User = "pirc";
+    StateDirectory = "pirc";
+    StateDirectoryMode = "0700";
+    # Windows drives are writable by every user in WSL.
+    ProtectSystem = "strict";
+    ProtectHome = true;
+    PrivateTmp = true;
+    NoNewPrivileges = true;
   };
 in
 {
@@ -91,23 +84,27 @@ in
     };
 
     systemd.services = {
-      pirc-relay = lib.recursiveUpdate (serve relay) {
-        # Ready once it answers, so the web app can register right away.
-        serviceConfig.ExecStartPost = "${lib.getExe pkgs.curl} --silent --fail --retry 10 --retry-connrefused --retry-delay 1 http://${relayAddress}/healthz";
+      pirc-relay = {
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = serviceConfig // {
+          ExecStart = "${lib.getExe relay} serve";
+          # Ready once it answers, so the web app can register right away.
+          ExecStartPost = "${lib.getExe pkgs.curl} --silent --fail --retry 10 --retry-connrefused --retry-delay 1 http://${relayAddress}/healthz";
+        };
       };
-      pirc-web = serve web // {
+      pirc-web = {
+        wantedBy = [ "multi-user.target" ];
         after = [ "pirc-relay.service" ];
-        path = [
-          relay
-          web
-        ];
         # Register the web app with the relay on its first start.
         preStart = ''
           if [ ! -e /var/lib/pirc/web/web.json ]; then
-            token=$(pirc-relay add-client --url "" --label web)
-            pirc-web enrol ws://${relayAddress} "$token"
+            token=$(${lib.getExe relay} add-client --url "" --label web)
+            ${lib.getExe web} enrol ws://${relayAddress} "$token"
           fi
         '';
+        serviceConfig = serviceConfig // {
+          ExecStart = "${lib.getExe web} serve";
+        };
       };
     };
 
