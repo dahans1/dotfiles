@@ -36,6 +36,14 @@
       "groupName": "windows apps"
     },
     {
+      "description": "PiRC tests its relay, web app and extension only against the same release.",
+      "matchPackageNames": [
+        "pirc-extension",
+        "pirc-dev/pirc"
+      ],
+      "groupName": "pirc"
+    },
+    {
       "description": "Automerge patches. WinGet has no release dates, so the age limit would hold its updates forever.",
       "matchUpdateTypes": [
         "patch"
@@ -59,6 +67,18 @@
       ],
       "datasourceTemplate": "custom.winget",
       "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "PiRC relay and web app",
+      "managerFilePatterns": [
+        "/^nixos/pirc/default\\.nix$/"
+      ],
+      "matchStrings": [
+        "release \"(?<currentValue>v[\\d.]+)\" \"(?<currentDigest>[a-f0-9]{64})\""
+      ],
+      "depNameTemplate": "pirc-dev/pirc",
+      "datasourceTemplate": "github-release-attachments"
     },
     {
       "customType": "regex",

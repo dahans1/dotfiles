@@ -8,6 +8,7 @@
     "@saifymatteo/pi-x-ide": "1.25.3",
     "pi-claude-bridge": "0.13.4",
     "pi-lens": "4.9.0",
-    "pi-web-access": "0.49.0"
+    "pi-web-access": "0.49.0",
+    "pirc-extension": "0.7.0"
   }
 }
