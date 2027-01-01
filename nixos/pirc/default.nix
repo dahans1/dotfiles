@@ -6,9 +6,12 @@
 }:
 let
   cfg = config.services.pirc;
-  relayAddress = "127.0.0.1:8443";
+  stateDir = "/var/lib/pirc";
+  localhost = "127.0.0.1";
+  relayAddress = "${localhost}:8443";
+  relayUrl = "ws://${relayAddress}";
 
-  # Renovate updates each tag together with its checksum.
+  # Renovate can only update a checksum that has its own version next to it.
   release =
     tag: sha256: assetFor:
     let
@@ -33,7 +36,7 @@ let
   relay = pkgs.writeShellApplication {
     name = "pirc-relay";
     runtimeEnv = {
-      PIRC_RELAY_DATA_DIR = "/var/lib/pirc/relay";
+      PIRC_RELAY_DATA_DIR = "${stateDir}/relay";
       PIRC_RELAY_LISTEN = relayAddress;
       PIRC_RELAY_PLAINTEXT = "true";
     };
@@ -42,11 +45,11 @@ let
   web = pkgs.writeShellApplication {
     name = "pirc-web";
     runtimeEnv = {
-      PIRC_WEB_DIR = "/var/lib/pirc/web";
-      PIRC_WEB_LISTEN = "127.0.0.1:7402";
+      PIRC_WEB_DIR = "${stateDir}/web";
+      PIRC_WEB_LISTEN = "${localhost}:7402";
       PIRC_WEB_ORIGIN = "https://${cfg.hostname}";
       PIRC_WEB_PLAINTEXT = "true";
-      PIRC_WEB_TRUSTED_PROXIES = "127.0.0.1";
+      PIRC_WEB_TRUSTED_PROXIES = localhost;
     };
     text = ''exec ${lib.getExe pkgs.nodejs_24} ${webFiles}/pirc-web.mjs "$@"'';
   };
@@ -55,7 +58,7 @@ let
     Restart = "on-failure";
     RestartSec = 5;
     User = "pirc";
-    StateDirectory = "pirc";
+    StateDirectory = baseNameOf stateDir;
     StateDirectoryMode = "0700";
     # Windows drives are writable by every user in WSL.
     ProtectSystem = "strict";
@@ -97,9 +100,9 @@ in
         after = [ "pirc-relay.service" ];
         # Register the web app with the relay on its first start.
         preStart = ''
-          if [ ! -e /var/lib/pirc/web/web.json ]; then
+          if [ ! -e ${stateDir}/web/web.json ]; then
             token=$(${lib.getExe relay} add-client --url "" --label web)
-            ${lib.getExe web} enrol ws://${relayAddress} "$token"
+            ${lib.getExe web} enrol ${relayUrl} "$token"
           fi
         '';
         serviceConfig = serviceConfig // {
@@ -115,7 +118,7 @@ in
       ];
       sessionVariables = {
         # Pi sessions connect here and wait for approval in the web app.
-        PIRC_RELAY = "ws://${relayAddress}";
+        PIRC_RELAY = relayUrl;
         # PiRC's background helper crashes Pi when the user service manager is
         # down. Without it, each session connects by itself.
         PIRC_PIRCD = "0";
