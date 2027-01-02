@@ -1,6 +1,6 @@
 # The agent sandbox on WSL
 
-`pi`, `claude`, `codex`, and `opencode` always run in [agent-sandbox.nix](https://github.com/archie-judd/agent-sandbox.nix). An agent can change the folder that you start it in and its own state, and it can open websites. The rest of your home folder is hidden, including your SSH keys and `~/.claude`. [The module](default.nix) lists what each agent shares and which tokens it can use.
+`pi`, `claude`, `codex`, and `opencode` always run in [agent-sandbox.nix](https://github.com/archie-judd/agent-sandbox.nix). An agent can change the folder that you start it in and its own state, and it can open websites. The rest of your home folder is hidden, including your SSH keys and `~/.claude`. [`agents.nix`](agents.nix) lists what each agent shares and which tokens it can use.
 
 ## Set up once
 
