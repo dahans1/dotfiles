@@ -1,6 +1,6 @@
 # The Home Manager side of the sandbox.
-{ agents, paths }:
-{ lib, ... }:
+{ agents, state }:
+{ config, lib, ... }:
 {
   programs = {
     claude-code.package = lib.mkForce null;
@@ -29,15 +29,15 @@
   }
   # A sandbox does not start while a folder that it shares is missing.
   // lib.genAttrs' (
-    [ paths.dotAgents ]
-    ++ map paths.stateDir (lib.attrNames agents)
+    [ "${config.home.homeDirectory}/.agents" ]
+    ++ map state (lib.attrNames agents)
     ++ lib.concatLists (lib.catAttrs "rwDirs" (lib.attrValues agents))
   ) (dir: lib.nameValuePair "${dir}/.keep" { text = ""; });
 
   xdg.configFile = {
     # A copy, not a link into ~/.dotfiles. The sandbox cannot follow that, and
     # varlock reads the schema outside it, where an agent must not edit it.
-    ${paths.schemaName} = lib.mkForce {
+    "varlock/agents/.env.schema" = lib.mkForce {
       text = builtins.readFile ../../home/.config/varlock/agents/.env.schema + ''
 
         # From `claude setup-token`.

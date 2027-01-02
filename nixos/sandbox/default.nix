@@ -9,32 +9,28 @@ agent-sandbox:
 let
   user = config.wsl.defaultUser;
   hm = config.home-manager.users.${user};
-  inherit (config.home-manager.extraSpecialArgs) pkgsUnstable;
-  sandbox = agent-sandbox.lib.${pkgs.stdenv.hostPlatform.system};
-
-  paths = import ./paths.nix { inherit lib hm; };
+  state = command: "${hm.xdg.stateHome}/${command}-sandbox";
   agents = import ./agents.nix {
+    inherit (config.home-manager.extraSpecialArgs) pkgsUnstable;
     inherit
       config
+      hm
       lib
       pkgs
-      hm
-      pkgsUnstable
+      state
       windowsHome
-      paths
       ;
   };
   mkAgent = import ./mk-agent.nix {
+    sandbox = agent-sandbox.lib.${pkgs.stdenv.hostPlatform.system};
     inherit
       config
+      hm
       lib
       pkgs
-      hm
-      sandbox
-      paths
+      state
       ;
   };
-
   unsandboxed = lib.filter (package: agents ? ${package.meta.mainProgram or ""}) hm.home.packages;
 in
 {
@@ -52,5 +48,5 @@ in
   # The sandbox gives an agent this user's Nix access, and a trusted user is as good as root.
   nix.settings.trusted-users = lib.mkForce [ "root" ];
 
-  home-manager.users.${user} = import ./home.nix { inherit agents paths; };
+  home-manager.users.${user} = import ./home.nix { inherit agents state; };
 }

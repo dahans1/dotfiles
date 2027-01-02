@@ -2,21 +2,17 @@
 
 `pi`, `claude`, `codex`, and `opencode` always run in [agent-sandbox.nix](https://github.com/archie-judd/agent-sandbox.nix). An agent can change the folder that you start it in and its own state, and it can open websites. The rest of your home folder is hidden, including your SSH keys and `~/.claude`. [`agents.nix`](agents.nix) lists what each agent shares and which tokens it can use.
 
-## Set up once
+## Set up a new machine
 
-1. Quit every running agent, including those in tmux. They keep running without the sandbox.
-2. Run `claude setup-token` and keep the token. Run `opencode service stop`.
-3. Move these files away if they exist, because the rebuild does not overwrite them: `~/.config/opencode/service.json`, `~/.pi/agent/web-search.json`, and `~/.pi/agent/APPEND_SYSTEM.md`.
-4. Check that `windowsHome` in [`wsl.nix`](../wsl.nix) is your Windows profile. Open Zed on Windows once, and set your Git identity in `~/.gitconfig`. An agent does not start while a file that it shares is missing.
-5. Rebuild, then open a new terminal.
-6. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with write access to **Contents** and **Pull requests**, and read access to **Actions** and **Commit statuses**. Store both tokens.
+1. Check that `windowsHome` in [`wsl.nix`](../wsl.nix) is your Windows profile. Open Zed on Windows once, and set your Git identity in `~/.gitconfig`. An agent does not start while a file that it shares is missing.
+2. Run `claude setup-token`. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with write access to **Contents** and **Pull requests**, and read access to **Actions** and **Commit statuses**. Store both tokens.
 
     ```sh
     varlock encrypt --key CLAUDE_CODE_OAUTH_TOKEN >> ~/.config/varlock/agents/.env.local
     varlock encrypt --key GH_TOKEN >> ~/.config/varlock/agents/.env.local
     ```
 
-7. Turn off Claude's first login screen, which ignores the token. The setting is undocumented.
+3. Turn off Claude's first login screen, which ignores the token. The setting is undocumented.
 
     ```sh
     mkdir -p ~/.local/state/claude-sandbox/claude
@@ -27,12 +23,12 @@ If `claude` ever shows a login screen, do not sign in. That stores a full login 
 
 ## What is different
 
+- Agents get every variable in `environment.sessionVariables` and `home.sessionVariables`. Do not set one that loads a secret, such as `$(cat key)`.
 - `.env` files look empty to an agent.
 - `git push -u` works but does not record the upstream.
 - Docker, the GPU, SSH, and editor links do not work.
 - Codex needs the device code option to sign in.
 - An agent's background sessions end when you exit it.
-- You are no longer in Nix's `trusted-users`.
 - PiRC may list this PC as `sandbox`. To keep its name, set `label` in `~/.config/pirc/host.json`.
 
 ## What it does not stop
