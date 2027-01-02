@@ -48,7 +48,8 @@
       autosuggestion.enable = true;
       # commands turn green when valid
       syntaxHighlighting.enable = true;
-      initContent = ''
+      # Only where this profile installs the agents. The sandbox on WSL reads the secrets itself.
+      initContent = lib.mkIf (config.programs.opencode.package != null) ''
         source "${dotfiles}/home/.config/varlock/agents/shell.sh"
       '';
       shellAliases = {

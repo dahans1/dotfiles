@@ -32,17 +32,12 @@ in
 
   home = {
     # Node runs the npm tools from mise.
-    packages = [
-      # keep-sorted start
-      pkgs.nodejs_26
-      pkgsUnstable.opencode
-      # keep-sorted end
-    ];
+    packages = [ pkgs.nodejs_26 ];
     file = {
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
         provider = {
-          pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+          pathToClaudeCodeExecutable = lib.getExe pkgsUnstable.claude-code;
           systemPromptPreset = false;
         };
       };
@@ -83,6 +78,11 @@ in
     claude-code = {
       enable = true;
       package = pkgsUnstable.claude-code;
+    };
+
+    opencode = {
+      enable = true;
+      package = pkgsUnstable.opencode;
     };
   };
 }

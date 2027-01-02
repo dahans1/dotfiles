@@ -12,18 +12,17 @@ The [Nix skills](../.agents/skills/) belong to this repository. Their [evaluatio
 
 ## Set up Context7
 
-If you already have a local key, skip this step. Otherwise, enter it at the prompt. This command refuses to overwrite an existing file.
+If you already have a local key, skip this step. Otherwise, enter it at the prompt. This command adds the key to the end of the file and keeps the entries that are there.
 
 ```sh
 (
-  set -C
   umask 077
   cd "$HOME/.config/varlock/agents" || exit 1
-  varlock encrypt --key CONTEXT7_API_KEY > .env.local
+  key=$(varlock encrypt --key CONTEXT7_API_KEY) && printf '\n%s\n' "$key" >> .env.local
 )
 ```
 
-Open a new Zsh session to load the [launch functions](../home/.config/varlock/agents/shell.sh). They pass the key to the agent processes. Keep the encrypted file local and use only environment references in Git.
+On WSL, the [sandbox](../nixos/sandbox/README.md) reads the file when an agent starts. On other hosts, open a new Zsh session to load the [launch functions](../home/.config/varlock/agents/shell.sh). They pass the key to the agent processes. Keep the encrypted file local and use only environment references in Git.
 
 ## Apply the shared configuration
 

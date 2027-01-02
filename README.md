@@ -24,4 +24,4 @@ Fork the repo, clone it into `~/.dotfiles`, and review your platform's settings.
 
 The rebuild tries `git pull --ff-only` before switching, so check that your upstream points to your fork. Switching installs the declared mise tools and Pi extensions. Commit any changes under `home/.config/mise/`.
 
-[Optional agent setup](.rulesync/README.md) · [The Pi sandbox on WSL](nixos/sandbox/README.md) · [Control WSL Pi sessions from an iPhone](nixos/pirc/README.md)
+[Optional agent setup](.rulesync/README.md) · [The agent sandbox on WSL](nixos/sandbox/README.md) · [Control WSL Pi sessions from an iPhone](nixos/pirc/README.md)
