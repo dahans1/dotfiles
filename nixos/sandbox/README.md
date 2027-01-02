@@ -4,6 +4,8 @@ On WSL, `pi` runs in [agent-sandbox.nix](https://github.com/archie-judd/agent-sa
 
 ## Set up once
 
+For Zed, check that `windowsHome` in [`nixos/wsl.nix`](../wsl.nix) points to your Windows profile before you rebuild.
+
 1. If you have `~/.pi/agent/web-search.json` or `APPEND_SYSTEM.md`, move it away. The rebuild does not overwrite them. Pi also stops reading `~/.pi/web-search.json`.
 
 2. Rebuild. This also removes you from Nix's `trusted-users`. Pi does not start while you are in that list.

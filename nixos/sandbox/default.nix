@@ -3,18 +3,34 @@ agent-sandbox:
   config,
   lib,
   pkgs,
+  windowsHome,
   ...
 }:
 let
   user = config.wsl.defaultUser;
-  home = config.home-manager.users.${user};
+  hm = config.home-manager.users.${user};
+  inherit (hm) home xdg;
+  inherit (xdg) configFile;
+  inherit (config.services) pirc;
+  inherit (pkgs.stdenv.cc.bintools) dynamicLinker;
   inherit (config.home-manager.extraSpecialArgs) pkgsUnstable;
+  # The host's nix-ld path needs only the filename, not a dependency on glibc.
+  loaderName = builtins.unsafeDiscardStringContext (baseNameOf dynamicLinker);
   realPi = pkgsUnstable.pi-coding-agent;
   sandbox = agent-sandbox.lib.${pkgs.stdenv.hostPlatform.system};
+
+  homeRelative = lib.removePrefix "${home.homeDirectory}/";
+  dotfilesHome = "$HOME/.dotfiles/home";
+  miseConfig = "${dotfilesHome}/.config/mise";
+  miseData = "${xdg.dataHome}/mise";
+  miseShims = "${miseData}/shims";
+  piSchema = configFile."varlock/pi/.env.schema".target;
+  pircDir = "${homeRelative xdg.configHome}/pirc";
+
   # For what Pi's tools keep outside ~/.pi, so that they do not share it with the host.
-  stateDir = ".local/state/pi-sandbox";
+  stateDir = "${homeRelative xdg.stateHome}/pi-sandbox";
   inState = name: "$HOME/${stateDir}/${name}";
-  relayUrl = config.environment.sessionVariables.PIRC_RELAY;
+  cacheDir = inState "cache";
 
   # No stand-in is written out in full, or `varlock scan` would find it in this repo.
   token = name: { prefix, hosts }: {
@@ -22,7 +38,7 @@ let
     placeholder = "${prefix}stand-in-for-pi";
     # Runs in the home folder, so a project's mise config cannot pick the program
     # that reads the tokens. The library cannot take double quotes here.
-    secret = "$(cd ~ && PATH=${pkgs.nodejs_26}/bin:$PATH .local/share/mise/shims/varlock printenv ${name} --path .config/varlock/pi/)";
+    secret = "$(cd ~ && PATH=${pkgs.nodejs_26}/bin:$PATH ${homeRelative miseShims}/varlock printenv ${name} --path ${dirOf piSchema}/)";
   };
 
   pi = sandbox.mkSandbox {
@@ -32,36 +48,36 @@ let
     # The real Pi comes first, so that Pi does not start its children in a second sandbox.
     allowedPackages = [
       realPi
-      home.home.path
+      home.path
     ]
     ++ config.environment.corePackages
     ++ config.environment.defaultPackages
     ++ sandbox.commonTools
-    ++ [ (pkgs.linkFarm "mise-shims" { bin = "${home.xdg.dataHome}/mise/shims"; }) ];
+    ++ [ (pkgs.linkFarm "mise-shims" { bin = miseShims; }) ];
 
     rwDirs = [
-      "$HOME/.config/pirc"
+      "$HOME/${pircDir}"
       "$HOME/.pi"
       "$HOME/${stateDir}"
     ];
     roDirs = [
       "$HOME/.agents"
-      "$HOME/.dotfiles/home/.config/mise"
-      "$HOME/.local/share/mise"
-      "/mnt/c/Users/San/AppData/Local/Zed/db/0-stable"
+      miseConfig
+      "$HOME/${homeRelative miseData}"
+      "${windowsHome}/AppData/Local/Zed/db/0-stable"
     ]
     # Pi's settings name the extensions through a link. Sharing paths inside it makes
     # the sandbox recreate the link, which Node needs to find their dependencies.
-    ++ home.programs.pi-coding-agent.settings.packages;
+    ++ hm.programs.pi-coding-agent.settings.packages;
     roFiles = [
-      "$HOME/.config/git/config"
-      "$HOME/.config/varlock/agents/.env.schema"
-      "$HOME/.config/varlock/pi/.env.schema"
-      "$HOME/.dotfiles/home/.gitconfig"
+      "$HOME/${configFile."git/config".target}"
+      "$HOME/${configFile."varlock/agents/.env.schema".target}"
+      "$HOME/${piSchema}"
+      "${dotfilesHome}/.gitconfig"
       "$HOME/.gitconfig"
       "/etc/nix/nix.conf"
       # nix-ld, which runs the mise tools that are not built for Nix.
-      "/lib64/ld-linux-x86-64.so.2"
+      "/${pkgs.stdenv.hostPlatform.libDir}/${loaderName}"
     ];
     maskedFiles = [
       "$PWD/**/.env"
@@ -71,15 +87,13 @@ let
     ];
 
     allowedDomains."*" = "*";
-    allowedHostPorts = lib.optional config.services.pirc.enable (
-      lib.toInt (lib.last (lib.splitString ":" relayUrl))
-    );
+    allowedHostPorts = lib.optional pirc.enable pirc.relayPort;
     allowUnixSockets = true;
     allowNix = true;
     allowHeadlessBrowsers = [ "chromium" ];
 
     env =
-      home.home.sessionVariables
+      home.sessionVariables
       // lib.genAttrs [
         "COLORTERM"
         "LANG"
@@ -92,12 +106,12 @@ let
         CLAUDE_CONFIG_DIR = inState "claude";
         PI_LENS_HOME = inState "pi-lens";
         # Pi must not write to the caches that programs outside the sandbox read.
-        XDG_CACHE_HOME = inState "cache";
-        NUGET_PACKAGES = inState "cache/nuget";
-        npm_config_cache = inState "cache/npm";
+        XDG_CACHE_HOME = cacheDir;
+        NUGET_PACKAGES = "${cacheDir}/nuget";
+        npm_config_cache = "${cacheDir}/npm";
         # The sandbox cannot follow the link in ~/.config/mise out of the Nix store.
-        MISE_GLOBAL_CONFIG_FILE = "$HOME/.dotfiles/home/.config/mise/config.toml";
-        NIX_LD = pkgs.stdenv.cc.bintools.dynamicLinker;
+        MISE_GLOBAL_CONFIG_FILE = "${miseConfig}/config.toml";
+        NIX_LD = dynamicLinker;
         NIX_LD_LIBRARY_PATH = lib.makeLibraryPath config.programs.nix-ld.libraries;
         # There is no DNS inside, so Node scripts need the proxy too.
         NODE_USE_ENV_PROXY = "1";
@@ -105,7 +119,7 @@ let
         FONTCONFIG_FILE = pkgs.makeFontsConf {
           fontDirectories = [
             pkgs.dejavu_fonts
-            "${home.home.path}/share/fonts"
+            "${home.path}/share/fonts"
           ];
         };
         LOCALE_ARCHIVE = "${config.i18n.glibcLocales}/lib/locale/locale-archive";
@@ -122,9 +136,8 @@ let
         GIT_CONFIG_KEY_2 = "url.https://github.com/.insteadOf";
         GIT_CONFIG_VALUE_2 = "ssh://git@github.com/";
       }
-      // lib.optionalAttrs config.services.pirc.enable {
-        PIRC_RELAY = relayUrl;
-        inherit (config.environment.sessionVariables) PIRC_PIRCD;
+      // lib.optionalAttrs pirc.enable {
+        inherit (config.environment.sessionVariables) PIRC_RELAY PIRC_PIRCD;
       };
 
     injectedCredentials = lib.mapAttrs token {
@@ -176,7 +189,7 @@ in
           fetchRouting.allowRemoteHostedProviders = false;
         };
         # The sandbox does not start while a folder that it can write is missing.
-        ".config/pirc/.keep".text = "";
+        "${pircDir}/.keep".text = "";
         "${stateDir}/.keep".text = "";
       };
 

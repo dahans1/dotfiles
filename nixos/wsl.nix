@@ -20,6 +20,8 @@ in
 {
   imports = [ ./services.nix ];
 
+  _module.args.windowsHome = "${config.wsl.wslConf.automount.root}/c/Users/San";
+
   # Leave the hostname to WSL so it follows the Windows computer name.
   networking.hostName = "";
 
