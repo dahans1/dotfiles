@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "agent-sandbox": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-linux"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798400603,
+        "narHash": "sha256-TRBJXx6LEYuuh1MCwUAJpywp0lOyOH9uW04DKnH5WQQ=",
+        "owner": "archie-judd",
+        "repo": "agent-sandbox.nix",
+        "rev": "86eba5c01283cbc68a27e4d5ae9939af5ae532da",
+        "type": "github"
+      },
+      "original": {
+        "owner": "archie-judd",
+        "ref": "v6.4.0",
+        "repo": "agent-sandbox.nix",
+        "type": "github"
+      }
+    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -348,6 +369,7 @@
     },
     "root": {
       "inputs": {
+        "agent-sandbox": "agent-sandbox",
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "hermes-agent": "hermes-agent",

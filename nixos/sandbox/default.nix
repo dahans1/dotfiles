@@ -1,0 +1,189 @@
+agent-sandbox:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  user = config.wsl.defaultUser;
+  home = config.home-manager.users.${user};
+  inherit (config.home-manager.extraSpecialArgs) pkgsUnstable;
+  realPi = pkgsUnstable.pi-coding-agent;
+  sandbox = agent-sandbox.lib.${pkgs.stdenv.hostPlatform.system};
+  # For what Pi's tools keep outside ~/.pi, so that they do not share it with the host.
+  stateDir = ".local/state/pi-sandbox";
+  inState = name: "$HOME/${stateDir}/${name}";
+  relayUrl = config.environment.sessionVariables.PIRC_RELAY;
+
+  # No stand-in is written out in full, or `varlock scan` would find it in this repo.
+  token = name: { prefix, hosts }: {
+    inherit hosts;
+    placeholder = "${prefix}stand-in-for-pi";
+    # Runs in the home folder, so a project's mise config cannot pick the program
+    # that reads the tokens. The library cannot take double quotes here.
+    secret = "$(cd ~ && PATH=${pkgs.nodejs_26}/bin:$PATH .local/share/mise/shims/varlock printenv ${name} --path .config/varlock/pi/)";
+  };
+
+  pi = sandbox.mkSandbox {
+    pkg = realPi;
+    binName = "pi";
+    outName = "pi";
+    # The real Pi comes first, so that Pi does not start its children in a second sandbox.
+    allowedPackages = [
+      realPi
+      home.home.path
+    ]
+    ++ config.environment.corePackages
+    ++ config.environment.defaultPackages
+    ++ sandbox.commonTools
+    ++ [ (pkgs.linkFarm "mise-shims" { bin = "${home.xdg.dataHome}/mise/shims"; }) ];
+
+    rwDirs = [
+      "$HOME/.config/pirc"
+      "$HOME/.pi"
+      "$HOME/${stateDir}"
+    ];
+    roDirs = [
+      "$HOME/.agents"
+      "$HOME/.dotfiles/home/.config/mise"
+      "$HOME/.local/share/mise"
+      "/mnt/c/Users/San/AppData/Local/Zed/db/0-stable"
+    ]
+    # Pi's settings name the extensions through a link. Sharing paths inside it makes
+    # the sandbox recreate the link, which Node needs to find their dependencies.
+    ++ home.programs.pi-coding-agent.settings.packages;
+    roFiles = [
+      "$HOME/.config/git/config"
+      "$HOME/.config/varlock/agents/.env.schema"
+      "$HOME/.config/varlock/pi/.env.schema"
+      "$HOME/.dotfiles/home/.gitconfig"
+      "$HOME/.gitconfig"
+      "/etc/nix/nix.conf"
+      # nix-ld, which runs the mise tools that are not built for Nix.
+      "/lib64/ld-linux-x86-64.so.2"
+    ];
+    maskedFiles = [
+      "$PWD/**/.env"
+      "$PWD/**/.env.*"
+      "!$PWD/**/.env.example"
+      "!$PWD/**/.env.schema"
+    ];
+
+    allowedDomains."*" = "*";
+    allowedHostPorts = lib.optional config.services.pirc.enable (
+      lib.toInt (lib.last (lib.splitString ":" relayUrl))
+    );
+    allowUnixSockets = true;
+    allowNix = true;
+    allowHeadlessBrowsers = [ "chromium" ];
+
+    env =
+      home.home.sessionVariables
+      // lib.genAttrs [
+        "COLORTERM"
+        "LANG"
+        "TERM_PROGRAM"
+        "TMUX_PANE"
+        "WSL_DISTRO_NAME"
+        "ZED_TERM"
+      ] (name: "\${${name}:-}")
+      // {
+        CLAUDE_CONFIG_DIR = inState "claude";
+        PI_LENS_HOME = inState "pi-lens";
+        # Pi must not write to the caches that programs outside the sandbox read.
+        XDG_CACHE_HOME = inState "cache";
+        NUGET_PACKAGES = inState "cache/nuget";
+        npm_config_cache = inState "cache/npm";
+        # The sandbox cannot follow the link in ~/.config/mise out of the Nix store.
+        MISE_GLOBAL_CONFIG_FILE = "$HOME/.dotfiles/home/.config/mise/config.toml";
+        NIX_LD = pkgs.stdenv.cc.bintools.dynamicLinker;
+        NIX_LD_LIBRARY_PATH = lib.makeLibraryPath config.programs.nix-ld.libraries;
+        # There is no DNS inside, so Node scripts need the proxy too.
+        NODE_USE_ENV_PROXY = "1";
+        # Without fonts, a headless browser draws no text.
+        FONTCONFIG_FILE = pkgs.makeFontsConf {
+          fontDirectories = [
+            pkgs.dejavu_fonts
+            "${home.home.path}/share/fonts"
+          ];
+        };
+        LOCALE_ARCHIVE = "${config.i18n.glibcLocales}/lib/locale/locale-archive";
+        TZ = "\${TZ:-${config.time.timeZone}}";
+        TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+
+        # There are no SSH keys, so GitHub uses HTTPS. The count replaces the
+        # library's own, so entry 0 has to stay.
+        GIT_CONFIG_COUNT = "3";
+        GIT_CONFIG_KEY_0 = "user.useConfigOnly";
+        GIT_CONFIG_VALUE_0 = "true";
+        GIT_CONFIG_KEY_1 = "url.https://github.com/.insteadOf";
+        GIT_CONFIG_VALUE_1 = "git@github.com:";
+        GIT_CONFIG_KEY_2 = "url.https://github.com/.insteadOf";
+        GIT_CONFIG_VALUE_2 = "ssh://git@github.com/";
+      }
+      // lib.optionalAttrs config.services.pirc.enable {
+        PIRC_RELAY = relayUrl;
+        inherit (config.environment.sessionVariables) PIRC_PIRCD;
+      };
+
+    injectedCredentials = lib.mapAttrs token {
+      CLAUDE_CODE_OAUTH_TOKEN = {
+        prefix = "sk-ant-oat01-";
+        hosts."api.anthropic.com".scheme = "bearer";
+      };
+      CONTEXT7_API_KEY = {
+        prefix = "ctx7sk-";
+        hosts."mcp.context7.com".scheme = "bearer";
+      };
+      GH_TOKEN = {
+        prefix = "github_pat_";
+        hosts."api.github.com".scheme = "bearer";
+        hosts."github.com" = {
+          scheme = "basic";
+          username = "x-access-token";
+        };
+      };
+    };
+  };
+in
+{
+  environment.systemPackages = [ pi ];
+
+  # The sandbox gives Pi this user's Nix access, and a trusted user is as good as root.
+  nix.settings.trusted-users = lib.mkForce [ "root" ];
+
+  home-manager.users.${user} =
+    { lib, ... }:
+    {
+      programs.pi-coding-agent = {
+        package = lib.mkForce null;
+        appendSystem = ''
+          You run in a sandbox with these limits:
+
+          - Keep your changes in the project folder and `~/.pi`. Most other paths are hidden, read-only or temporary.
+          - Create Git worktrees inside the project, in `.worktrees/`.
+          - `.git/config` is read-only. `git push -u` prints an error about it, but the push works. No upstream is recorded.
+          - SSH and sudo do not work. Git uses HTTPS for GitHub.
+          - `.env` files in the project folder look empty.
+        '';
+      };
+
+      home.file = {
+        # The sandbox has no DNS, so the proxy resolves host names.
+        ".pi/agent/web-search.json".text = builtins.toJSON {
+          ssrf.trustEnvProxy = true;
+          fetchRouting.allowRemoteHostedProviders = false;
+        };
+        # The sandbox does not start while a folder that it can write is missing.
+        ".config/pirc/.keep".text = "";
+        "${stateDir}/.keep".text = "";
+      };
+
+      # Copies, not links into ~/.dotfiles. The sandbox cannot follow those, and
+      # varlock runs the schemas outside it, where Pi must not be able to edit them.
+      xdg.configFile."varlock/agents/.env.schema".source =
+        lib.mkForce ../../home/.config/varlock/agents/.env.schema;
+      xdg.configFile."varlock/pi/.env.schema".source = ../../home/.config/varlock/pi/.env.schema;
+    };
+}
