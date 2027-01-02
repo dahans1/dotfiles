@@ -9,15 +9,15 @@
 command:
 {
   pkg,
-  credentials,
+  secrets,
   connectPorts ? [ ],
   env ? { },
   roDirs ? [ ],
   rwDirs ? [ ],
 }:
 let
+  inherit (hm) xdg;
   view = import ./filesystem.nix { inherit hm state; } command { inherit roDirs rwDirs; };
-  routes = import ./credentials.nix { inherit hm lib pkgs; } credentials;
   environment = import ./environment.nix {
     inherit
       config
@@ -26,7 +26,7 @@ let
       pkgs
       state
       ;
-  } command env;
+  } command { inherit env secrets; };
 
   profile = pkgs.writeText "${command}-nono.json" (
     builtins.toJSON {
@@ -57,10 +57,7 @@ let
           "::1"
         ];
         connect_port = connectPorts;
-        inherit credentials;
-        inherit (routes) custom_credentials;
       };
-      inherit (routes) credential_capture;
       inherit environment;
     }
   );
@@ -68,5 +65,20 @@ in
 pkgs.writeShellApplication {
   name = command;
   runtimeEnv.NONO_NO_UPDATE_CHECK = "1";
-  text = ''exec ${lib.getExe pkgsUnstable.nono} run --silent --profile ${profile} --allow-cwd -- ${lib.getExe pkg} "$@"'';
+  text = ''
+    if [ "''${__VARLOCK_PROXY_CHILD-}" != 1 ]; then
+      # A plain `varlock run` would put real values in it.
+      unset __VARLOCK_ENV
+      project=(--inject vars)
+      [ ! -f .env.schema ] || project=(--path ./)
+      # Do not use the mise shim. The global mise config links into a checkout that
+      # an agent can edit.
+      exec ${pkgs.nodejs_26}/bin/node ${xdg.dataHome}/mise/installs/npm-varlock/global/node_modules/varlock/bin/cli.js \
+        proxy run --new --path ${xdg.configHome}/varlock/agents/${command}/ "''${project[@]}" -- "$0" "$@"
+    fi
+    [ -z "''${__VARLOCK_ENV-}" ] || export _VARLOCK_USE_INJECTED_ENV=1
+    exec ${lib.getExe pkgsUnstable.nono} run --silent --upstream-proxy "''${HTTPS_PROXY#http://}" \
+      --read-file "$SSL_CERT_FILE" --read-file "$NODE_EXTRA_CA_CERTS" \
+      --profile ${profile} --allow-cwd -- ${lib.getExe pkg} "$@"
+  '';
 }

@@ -11,19 +11,15 @@ let
   inherit (hm) home xdg;
   inherit (config.services) pirc;
   skills = "${home.homeDirectory}/.agents";
-  github = [
-    "github_api"
-    "github_git"
-  ];
 in
 {
   pi = {
     pkg = pkgsUnstable.pi-coding-agent;
-    credentials = [
-      "claude_token"
-      "context7_token"
-    ]
-    ++ github;
+    secrets = [
+      "CLAUDE_CODE_OAUTH_TOKEN"
+      "CONTEXT7_API_KEY"
+      "GH_TOKEN"
+    ];
     connectPorts = lib.optional pirc.enable pirc.relayPort;
     rwDirs = [
       "${home.homeDirectory}/.pi"
@@ -41,12 +37,18 @@ in
   };
   claude = {
     pkg = pkgsUnstable.claude-code;
-    credentials = [ "claude_token" ] ++ github;
+    secrets = [
+      "CLAUDE_CODE_OAUTH_TOKEN"
+      "GH_TOKEN"
+    ];
     env.CLAUDE_CONFIG_DIR = "${state "claude"}/claude";
   };
   opencode = {
     pkg = pkgsUnstable.opencode;
-    credentials = [ "context7_token" ] ++ github;
+    secrets = [
+      "CONTEXT7_API_KEY"
+      "GH_TOKEN"
+    ];
     rwDirs = map (base: "${base}/opencode") [
       xdg.configHome
       xdg.dataHome

@@ -21,6 +21,8 @@
         - Create Git worktrees inside the project, in `.worktrees/`.
         - SSH, sudo and local servers do not work. Git uses HTTPS for GitHub.
         - nono hides existing `.env` and `.env.local` files in the folder you started in.
+        - Headless Chrome opens local pages only. For other websites, use Playwright and pass the server, user name and password from `HTTPS_PROXY` as its `proxy` option.
+        - In a project with a `.env.schema`, run commands that need its variables with `varlock run -- <command>`. Secrets are placeholders that only work in HTTPS requests to the site they belong to.
       '';
     };
   };
@@ -41,24 +43,21 @@
   xdg.configFile = {
     # A copy, not a link into ~/.dotfiles. varlock reads the schema outside the
     # sandbox, so an agent must not be able to edit it.
-    "varlock/agents/.env.schema" = lib.mkForce {
-      text = builtins.readFile ../../home/.config/varlock/agents/.env.schema + ''
-
-        # From `claude setup-token`.
-        # @optional @sensitive
-        CLAUDE_CODE_OAUTH_TOKEN=
-
-        # A fine-grained GitHub token.
-        # @optional @sensitive
-        GH_TOKEN=
-
-        # Git over HTTPS sends the token as a password.
-        # @optional @sensitive
-        GH_GIT_BASIC_AUTH=if($GH_TOKEN, concat("x-access-token:", $GH_TOKEN))
-      '';
-    };
+    "varlock/agents/.env.schema" = lib.mkForce { source = ./secrets.env.schema; };
     # Sandboxes share OpenCode's state folder but not a network, so one session's
     # background service would replace another's registration.
     "opencode/service.json".text = builtins.toJSON { disabled = true; };
-  };
+  }
+  # Varlock's proxy has no filter option, so each agent imports only its own secrets.
+  # The GH_GIT items sign Git in. An agent must not see them, so agents.nix does not list them.
+  // lib.mapAttrs' (
+    command:
+    { secrets, ... }:
+    lib.nameValuePair "varlock/agents/${command}/.env.schema" {
+      text = ''
+        # @import(../, pick=[GH_GIT_USER, GH_GIT_TOKEN, ${lib.concatStringsSep ", " secrets}])
+        # ---
+      '';
+    }
+  ) agents;
 }
