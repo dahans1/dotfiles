@@ -53,11 +53,6 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    agent-sandbox = {
-      url = "github:archie-judd/agent-sandbox.nix/v6.4.0";
-      inputs.nixpkgs.follows = "nixpkgs-linux";
-    };
   };
 
   outputs =

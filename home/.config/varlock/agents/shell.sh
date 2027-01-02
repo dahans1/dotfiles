@@ -5,7 +5,6 @@ if [ -r "$HOME/.config/varlock/agents/.env.local" ]; then
     varlock run --inject vars --path "$HOME/.config/varlock/agents/" -- "$@"
   }
 
-  codex() { run_with_agent_env codex "$@"; }
   opencode() { run_with_agent_env opencode "$@"; }
   pi() { run_with_agent_env pi "$@"; }
 fi

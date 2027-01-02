@@ -14,6 +14,7 @@ let
     # The builder ignores the .npmrc next to package.json.
     derivationArgs.env.npm_config_globalconfig = "${./pi/.npmrc}";
   };
+  extensionPath = "${config.home.homeDirectory}/${config.xdg.dataFile."pi-extensions".target}";
 in
 {
   # https://github.com/apmantza/pi-lens/issues/6647
@@ -26,9 +27,6 @@ in
 
   # A fixed path. Pi's settings would keep an entry for every old store path.
   xdg.dataFile."pi-extensions".source = "${piExtensions}/node_modules";
-  lib.pi.extensionDirs = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
-    builtins.attrNames piDependencies
-  );
 
   home = {
     # Node runs the npm tools from mise.
@@ -58,20 +56,9 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        packages = config.lib.pi.extensionDirs;
+        packages = map (name: "${extensionPath}/${name}") (builtins.attrNames piDependencies);
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
-      };
-    };
-
-    # Codex and Rulesync both need to be able to update the local TOML file.
-    codex = {
-      enable = true;
-      package = pkgsUnstable.codex;
-      mutableSettings = true;
-      settings = {
-        model = "gpt-6.2-astra";
-        model_reasoning_effort = "xhigh";
       };
     };
 

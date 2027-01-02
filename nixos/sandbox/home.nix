@@ -1,33 +1,37 @@
-# The Home Manager side of the sandbox.
-{ agents, state }:
+{
+  agents,
+  extensions,
+  state,
+}:
 { config, lib, ... }:
 {
+  # The /home mask drops a link unless its folder is shared, so the link to Pi's
+  # extensions goes into a folder that Pi can read.
+  xdg.dataFile."pi-extensions".target = "${extensions}/node_modules";
+
   programs = {
     claude-code.package = lib.mkForce null;
-    codex.package = lib.mkForce null;
     opencode.package = lib.mkForce null;
     pi-coding-agent = {
       package = lib.mkForce null;
       appendSystem = ''
         You run in a sandbox with these limits:
 
-        - Keep your changes in the project folder and `~/.pi`. Most other paths are hidden, read-only or temporary.
+        - You can change the folder you started in, its Git data and `~/.pi`. Most other paths are hidden or read-only.
         - Create Git worktrees inside the project, in `.worktrees/`.
-        - `.git/config` is read-only. `git push -u` prints an error about it, but the push works. No upstream is recorded.
-        - SSH and sudo do not work. Git uses HTTPS for GitHub.
-        - `.env` files in the project folder look empty.
+        - SSH, sudo and local servers do not work. Git uses HTTPS for GitHub.
+        - nono hides existing `.env` and `.env.local` files in the folder you started in.
       '';
     };
   };
 
   home.file = {
-    # The sandbox has no DNS, so the proxy resolves host names.
     ".pi/agent/web-search.json".text = builtins.toJSON {
       ssrf.trustEnvProxy = true;
       fetchRouting.allowRemoteHostedProviders = false;
     };
   }
-  # A sandbox does not start while a folder that it shares is missing.
+  # nono can only share a folder that exists.
   // lib.genAttrs' (
     [ "${config.home.homeDirectory}/.agents" ]
     ++ map state (lib.attrNames agents)
@@ -35,8 +39,8 @@
   ) (dir: lib.nameValuePair "${dir}/.keep" { text = ""; });
 
   xdg.configFile = {
-    # A copy, not a link into ~/.dotfiles. The sandbox cannot follow that, and
-    # varlock reads the schema outside it, where an agent must not edit it.
+    # A copy, not a link into ~/.dotfiles. varlock reads the schema outside the
+    # sandbox, so an agent must not be able to edit it.
     "varlock/agents/.env.schema" = lib.mkForce {
       text = builtins.readFile ../../home/.config/varlock/agents/.env.schema + ''
 
@@ -47,6 +51,10 @@
         # A fine-grained GitHub token.
         # @optional @sensitive
         GH_TOKEN=
+
+        # Git over HTTPS sends the token as a password.
+        # @optional @sensitive
+        GH_GIT_BASIC_AUTH=if($GH_TOKEN, concat("x-access-token:", $GH_TOKEN))
       '';
     };
     # Sandboxes share OpenCode's state folder but not a network, so one session's

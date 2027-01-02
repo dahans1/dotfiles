@@ -1,99 +1,72 @@
-# The sandbox that every agent gets. agents.nix adds to it.
 {
   config,
   hm,
   lib,
   pkgs,
-  sandbox,
+  pkgsUnstable,
   state,
 }:
 command:
 {
   pkg,
-  injectedCredentials,
-  allowedHostPorts ? [ ],
+  credentials,
+  connectPorts ? [ ],
   env ? { },
   roDirs ? [ ],
   rwDirs ? [ ],
 }:
 let
-  inherit (hm) home xdg;
-  dotfiles = "${home.homeDirectory}/.dotfiles/home";
-  mise = "${xdg.dataHome}/mise";
-  cache = "${state command}/cache";
-in
-sandbox.mkSandbox {
-  inherit pkg injectedCredentials allowedHostPorts;
-  binName = command;
-  outName = command;
-  allowedPackages = [
-    pkg
-    home.path
-    (pkgs.linkFarm "mise-shims" { bin = "${mise}/shims"; })
-  ]
-  ++ config.environment.corePackages
-  ++ config.environment.defaultPackages
-  ++ sandbox.commonTools;
+  view = import ./filesystem.nix { inherit hm state; } command { inherit roDirs rwDirs; };
+  routes = import ./credentials.nix { inherit hm lib pkgs; } credentials;
+  environment = import ./environment.nix {
+    inherit
+      config
+      hm
+      lib
+      pkgs
+      state
+      ;
+  } command env;
 
-  rwDirs = [ (state command) ] ++ rwDirs;
-  roDirs = [
-    mise
-    # ~/.config/mise can hold tokens too, so agents get only the folder in the checkout.
-    "${dotfiles}/.config/mise"
-    # The system's variables point into these.
-    "/run/current-system/sw"
-    "/etc/fonts"
-    "${xdg.configHome}/fontconfig"
-    "/etc/zoneinfo"
-    # nix-ld, which runs the mise tools that are not built for Nix.
-    "/lib64"
-  ]
-  ++ roDirs;
-  roFiles = [
-    "${xdg.configHome}/git/config"
-    "${xdg.configHome}/varlock/agents/.env.schema"
-    "${dotfiles}/.gitconfig"
-    "${home.homeDirectory}/.gitconfig"
-    "/etc/localtime"
-    "/etc/nix/nix.conf"
-  ];
-  # The sandbox already sees the whole store, and this scan slows every start.
-  symlinkScanExcludes = [ "/run/current-system/sw" ];
-  maskedFiles = [
-    "$PWD/**/.env"
-    "$PWD/**/.env.*"
-    "!$PWD/**/.env.example"
-    "!$PWD/**/.env.schema"
-  ];
-
-  allowedDomains."*" = "*";
-  allowUnixSockets = true;
-  allowNix = true;
-  allowHeadlessBrowsers = [ "chromium" ];
-
-  env =
-    config.environment.sessionVariables
-    // home.sessionVariables
-    # Only the terminal knows these. Extensions use them to find tmux and Zed.
-    // lib.genAttrs [ "COLORTERM" "TERM_PROGRAM" "TMUX_PANE" "WSL_DISTRO_NAME" "ZED_TERM" ] (
-      name: "\${${name}:-}"
-    )
-    // {
-      XDG_CACHE_HOME = cache;
-      NUGET_PACKAGES = "${cache}/nuget";
-      npm_config_cache = "${cache}/npm";
-      MISE_GLOBAL_CONFIG_FILE = "${dotfiles}/.config/mise/config.toml";
-      # There is no DNS inside, so Node scripts need the proxy too.
-      NODE_USE_ENV_PROXY = "1";
-      # There are no SSH keys, so GitHub uses HTTPS.
-      GIT_CONFIG_SYSTEM = pkgs.writeText "gitconfig" (
-        lib.generators.toGitINI {
-          url."https://github.com/".insteadOf = [
-            "git@github.com:"
-            "ssh://git@github.com/"
-          ];
-        }
-      );
+  profile = pkgs.writeText "${command}-nono.json" (
+    builtins.toJSON {
+      extends = "default";
+      meta.name = command;
+      groups.include = [
+        "nix_runtime"
+        "git_config"
+      ];
+      workdir.access = "readwrite";
+      inherit (view) filesystem;
+      linux.isolate = {
+        mounts = true;
+        inherit (view) extra_masks;
+      }
+      # PiRC needs the host's loopback when enabled.
+      // lib.optionalAttrs (connectPorts == [ ]) {
+        network = true;
+        loopback = true;
+      };
+      network = {
+        allow_domain = [ "*" ];
+        deny_domain = [
+          "localhost"
+          "*.localhost"
+          "127.*.*.*"
+          "0.0.0.0"
+          "::1"
+        ];
+        connect_port = connectPorts;
+        inherit credentials;
+        inherit (routes) custom_credentials;
+      };
+      inherit (routes) credential_capture;
+      inherit environment;
     }
-    // env;
+  );
+in
+pkgs.writeShellApplication {
+  name = command;
+  runtimeEnv.NONO_NO_UPDATE_CHECK = "1";
+  text = ''exec ${lib.getExe pkgsUnstable.nono} run --silent --profile ${profile} --allow-cwd -- ${lib.getExe pkg} "$@"'';
 }
