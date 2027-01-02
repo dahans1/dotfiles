@@ -27,7 +27,6 @@ let
   piSchema = configFile."varlock/pi/.env.schema".target;
   pircDir = "${homeRelative xdg.configHome}/pirc";
 
-  # For what Pi's tools keep outside ~/.pi, so that they do not share it with the host.
   stateDir = "${homeRelative xdg.stateHome}/pi-sandbox";
   inState = name: "$HOME/${stateDir}/${name}";
   cacheDir = inState "cache";
@@ -68,7 +67,7 @@ let
     ]
     # Pi's settings name the extensions through a link. Sharing paths inside it makes
     # the sandbox recreate the link, which Node needs to find their dependencies.
-    ++ hm.programs.pi-coding-agent.settings.packages;
+    ++ hm.lib.pi.extensionDirs;
     roFiles = [
       "$HOME/${configFile."git/config".target}"
       "$HOME/${configFile."varlock/agents/.env.schema".target}"
@@ -93,8 +92,7 @@ let
     allowHeadlessBrowsers = [ "chromium" ];
 
     env =
-      home.sessionVariables
-      // lib.genAttrs [
+      lib.genAttrs [
         "COLORTERM"
         "LANG"
         "TERM_PROGRAM"
@@ -103,6 +101,12 @@ let
         "ZED_TERM"
       ] (name: "\${${name}:-}")
       // {
+        inherit (home.sessionVariables)
+          DOTNET_ROOT
+          EDITOR
+          PLAYWRIGHT_BROWSERS_PATH
+          LOCALE_ARCHIVE_2_27
+          ;
         CLAUDE_CONFIG_DIR = inState "claude";
         PI_LENS_HOME = inState "pi-lens";
         # Pi must not write to the caches that programs outside the sandbox read.
@@ -115,7 +119,6 @@ let
         NIX_LD_LIBRARY_PATH = lib.makeLibraryPath config.programs.nix-ld.libraries;
         # There is no DNS inside, so Node scripts need the proxy too.
         NODE_USE_ENV_PROXY = "1";
-        # Without fonts, a headless browser draws no text.
         FONTCONFIG_FILE = pkgs.makeFontsConf {
           fontDirectories = [
             pkgs.dejavu_fonts

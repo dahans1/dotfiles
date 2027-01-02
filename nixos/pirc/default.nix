@@ -73,6 +73,7 @@ in
     relayPort = lib.mkOption {
       type = lib.types.port;
       default = 8443;
+      readOnly = true;
       description = "Loopback port for the PiRC relay.";
     };
     hostname = lib.mkOption {

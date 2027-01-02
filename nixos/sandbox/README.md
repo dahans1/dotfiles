@@ -4,7 +4,7 @@ On WSL, `pi` runs in [agent-sandbox.nix](https://github.com/archie-judd/agent-sa
 
 ## Set up once
 
-For Zed, check that `windowsHome` in [`nixos/wsl.nix`](../wsl.nix) points to your Windows profile before you rebuild.
+Check that `windowsHome` in [`nixos/wsl.nix`](../wsl.nix) points to your Windows profile. Open Zed Stable on Windows once to create its database. Pi also requires `~/.gitconfig` and `~/.agents`. Set your Git identity in `~/.gitconfig`. If you skip Rulesync, run `mkdir -p ~/.agents`.
 
 1. If you have `~/.pi/agent/web-search.json` or `APPEND_SYSTEM.md`, move it away. The rebuild does not overwrite them. Pi also stops reading `~/.pi/web-search.json`.
 
@@ -12,14 +12,15 @@ For Zed, check that `windowsHome` in [`nixos/wsl.nix`](../wsl.nix) points to you
 
 3. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for the repositories that Pi should change. Give it read and write access to **Contents** and **Pull requests**, and read access to **Actions** and **Commit statuses**. Add **Workflows** only if Pi should change CI.
 
-4. Run `claude setup-token`. Then store both tokens, encrypted. Each `encrypt` command asks for one.
+4. Run `claude setup-token`. Then enter each token when prompted below. These commands refuse to overwrite `~/.config/varlock/pi/.env.local`. To retry or replace the tokens, move that file aside and keep it until you verify both new entries.
 
     ```sh
-    cd ~/.config/varlock/pi
-    varlock encrypt --key CLAUDE_CODE_OAUTH_TOKEN > .env.local
-    varlock encrypt --key GH_TOKEN >> .env.local
-    chmod 600 .env.local
-    varlock load --path . # shows which tokens are set, masked
+    (
+      set -C
+      umask 077
+      cd "$HOME/.config/varlock/pi" || exit 1
+      { varlock encrypt --key CLAUDE_CODE_OAUTH_TOKEN && varlock encrypt --key GH_TOKEN; } > .env.local
+    ) && varlock load --path "$HOME/.config/varlock/pi/" # shows masked values
     ```
 
 5. Open a new terminal and run `pi` at the root of a project.

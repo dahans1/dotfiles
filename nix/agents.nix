@@ -26,6 +26,9 @@ in
 
   # A fixed path. Pi's settings would keep an entry for every old store path.
   xdg.dataFile."pi-extensions".source = "${piExtensions}/node_modules";
+  lib.pi.extensionDirs = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
+    builtins.attrNames piDependencies
+  );
 
   home = {
     # Node runs the npm tools from mise.
@@ -60,9 +63,7 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        packages = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
-          builtins.attrNames piDependencies
-        );
+        packages = config.lib.pi.extensionDirs;
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
       };
