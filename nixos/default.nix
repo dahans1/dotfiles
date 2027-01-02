@@ -10,6 +10,7 @@ inputs.nixpkgs-linux.lib.nixosSystem {
     inputs.home-manager.nixosModules.home-manager
     homeManagerModule
     ./wsl.nix
+    ./sandbox
     ({ pkgs, ... }: {
       nixpkgs.hostPlatform = system;
       nixpkgs.config.allowUnfree = true;

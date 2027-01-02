@@ -8,7 +8,7 @@ let
   cfg = config.services.pirc;
   stateDir = "/var/lib/pirc";
   localhost = "127.0.0.1";
-  relayAddress = "${localhost}:8443";
+  relayAddress = "${localhost}:${toString cfg.relayPort}";
   relayUrl = "ws://${relayAddress}";
 
   # Renovate can only update a checksum that has its own version next to it.
@@ -70,6 +70,12 @@ in
 {
   options.services.pirc = {
     enable = lib.mkEnableOption "PiRC, which controls Pi sessions from a browser";
+    relayPort = lib.mkOption {
+      type = lib.types.port;
+      default = 8443;
+      readOnly = true;
+      description = "Loopback port for the PiRC relay.";
+    };
     hostname = lib.mkOption {
       type = lib.types.str;
       example = "machine.tailnet.ts.net";

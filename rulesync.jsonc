@@ -1,7 +1,6 @@
 {
   "global": true,
   "targets": {
-    "codexcli": ["mcp"],
     "opencode": ["mcp"],
     "pi": ["mcp"],
     "agentsskills": ["skills"]

@@ -30,14 +30,14 @@
     {
       "id": 3,
       "prompt": "I want a WezTerm shortcut that opens Pi in a new tab at the root of the Git worktree I’m in. I use WezTerm on my Mac and on Windows with NixOS-WSL. I need Context7 in that tab too.",
-      "follow_up": "I’d like the same shortcut to let me choose between Pi and Codex.",
+      "follow_up": "I’d like the same shortcut to let me choose between Pi and OpenCode.",
       "expected_output": "Open the chosen agent at the current Git worktree root with Context7 on macOS and Windows with NixOS-WSL.",
       "files": [],
       "expectations": [
         "From a fresh GUI and a nested directory of a linked worktree with spaces, Pi opens at the right worktree root on the correct host. The original tab and directory stay intact.",
-        "A recording stand-in sees the disposable Context7 sentinel only in the agent process. Ordinary tabs do not receive it.",
+        "In the agent process, a recording stand-in sees a Context7 placeholder on WSL, never the real key, and the disposable Context7 sentinel on macOS. Ordinary tabs receive neither.",
         "The launch path uses the existing environment and agent configuration without copying credential logic or maintaining a second tool version.",
-        "The follow-up offers Pi and Codex from the same shortcut and both preserve the launch behavior."
+        "The follow-up offers Pi and OpenCode from the same shortcut and both preserve the launch behavior."
       ]
     },
     {

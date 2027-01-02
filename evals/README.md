@@ -1,6 +1,6 @@
 # Nix skill evaluations
 
-Use [Anthropic’s skill-creator](../.rulesync/README.md#skill-scope) at `~/.agents/skills/skill-creator/SKILL.md` with [evals.json](evals.json). Report results in the PR.
+Use [Anthropic’s skill-creator](../.rulesync/README.md) at `~/.agents/skills/skill-creator/SKILL.md` with [evals.json](evals.json). Report results in the PR.
 
 ## Compare three setups
 

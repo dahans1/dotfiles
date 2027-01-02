@@ -14,6 +14,7 @@ let
     # The builder ignores the .npmrc next to package.json.
     derivationArgs.env.npm_config_globalconfig = "${./pi/.npmrc}";
   };
+  extensionPath = "${config.home.homeDirectory}/${config.xdg.dataFile."pi-extensions".target}";
 in
 {
   # https://github.com/apmantza/pi-lens/issues/6647
@@ -29,17 +30,12 @@ in
 
   home = {
     # Node runs the npm tools from mise.
-    packages = [
-      # keep-sorted start
-      pkgs.nodejs_26
-      pkgsUnstable.opencode
-      # keep-sorted end
-    ];
+    packages = [ pkgs.nodejs_26 ];
     file = {
       ".pi/agent/pistatusline/settings.json".source = ../home/.pi/agent/pistatusline/settings.json;
       ".pi/agent/claude-bridge.json".text = builtins.toJSON {
         provider = {
-          pathToClaudeCodeExecutable = lib.getExe config.programs.claude-code.finalPackage;
+          pathToClaudeCodeExecutable = lib.getExe pkgsUnstable.claude-code;
           systemPromptPreset = false;
         };
       };
@@ -60,28 +56,20 @@ in
         defaultProvider = "claude-bridge";
         defaultModel = "claude-sonnet-5-6";
         defaultThinkingLevel = "xhigh";
-        packages = map (name: "${config.xdg.dataHome}/pi-extensions/${name}") (
-          builtins.attrNames piDependencies
-        );
+        packages = map (name: "${extensionPath}/${name}") (builtins.attrNames piDependencies);
         extensions = [ "${pstack}/pi/index.ts" ];
         skills = [ "${pstack}/skills" ];
-      };
-    };
-
-    # Codex and Rulesync both need to be able to update the local TOML file.
-    codex = {
-      enable = true;
-      package = pkgsUnstable.codex;
-      mutableSettings = true;
-      settings = {
-        model = "gpt-6.2-astra";
-        model_reasoning_effort = "xhigh";
       };
     };
 
     claude-code = {
       enable = true;
       package = pkgsUnstable.claude-code;
+    };
+
+    opencode = {
+      enable = true;
+      package = pkgsUnstable.opencode;
     };
   };
 }
